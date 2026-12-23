@@ -1,15 +1,21 @@
 class_name HudOverlay
 extends CanvasLayer
-## Minimalist neon tactical HUD (Layer 40): top match/shield/overdrive bar,
-## bottom P1-P4 pilot cards, and center announcement banner.
-## Automatically hides during CALIBRATING (and LOBBY).
+## Warm Fantasy Stone & Gold Tactical HUD (Layer 40):
+## Top Gate HP / Time Freeze / Wave bar, bottom P1-P4 hero cards,
+## center banner, and compact laptop control hint.
 
 const PLAYER_IDS: Array[String] = ["P1", "P2", "P3", "P4"]
 const PLAYER_COLORS: Dictionary = {
-	"P1": Color(0.133, 0.827, 0.933, 1.0),
+	"P1": Color(0.220, 0.741, 0.973, 1.0),
 	"P2": Color(0.910, 0.475, 0.976, 1.0),
 	"P3": Color(0.290, 0.871, 0.502, 1.0),
-	"P4": Color(0.984, 0.749, 0.141, 1.0),
+	"P4": Color(0.961, 0.620, 0.043, 1.0),
+}
+const WEAPON_DISPLAY_NAMES: Dictionary = {
+	"pistol": "FLINTLOCK",
+	"shotgun": "BLUNDERBUSS",
+	"smg": "CROSSBOW",
+	"rail": "BALLISTA",
 }
 
 var _banner_timer: float = 0.0
@@ -59,7 +65,7 @@ func set_hud_visible(show_hud: bool) -> void:
 
 func set_match_info(mode_banner: String, time_remaining_sec: float) -> void:
 	if mode_label != null:
-		mode_label.text = mode_banner
+		mode_label.text = _format_fantasy_banner(mode_banner)
 	if timer_label != null:
 		var total: int = maxi(0, int(ceil(time_remaining_sec)))
 		@warning_ignore("integer_division")
@@ -85,14 +91,14 @@ func set_overdrive(pct: float, active: bool = false) -> void:
 		overdrive_bar.value = clamped
 	if overdrive_label != null:
 		if active:
-			overdrive_label.text = "ACTIVE!"
-			overdrive_label.add_theme_color_override("font_color", Color(0.984, 0.749, 0.141, 1.0))
+			overdrive_label.text = "FROZEN!"
+			overdrive_label.add_theme_color_override("font_color", Color(0.961, 0.620, 0.043, 1.0))
 		elif clamped >= 100.0:
 			overdrive_label.text = "READY (100%)"
-			overdrive_label.add_theme_color_override("font_color", Color(0.910, 0.475, 0.976, 1.0))
+			overdrive_label.add_theme_color_override("font_color", Color(0.220, 0.741, 0.973, 1.0))
 		else:
 			overdrive_label.text = "%d%%" % int(round(clamped))
-			overdrive_label.add_theme_color_override("font_color", Color(0.85, 0.92, 1.0, 1.0))
+			overdrive_label.add_theme_color_override("font_color", Color(0.96, 0.90, 0.80, 1.0))
 
 
 func set_player_hud(player_id: String, data: Dictionary) -> void:
@@ -114,7 +120,8 @@ func set_player_hud(player_id: String, data: Dictionary) -> void:
 	var ammo_lbl: Label = card.get_node_or_null("VBox/AmmoRow/AmmoText") as Label
 	var pips_lbl: Label = card.get_node_or_null("VBox/AmmoRow/AmmoPips") as Label
 
-	var weapon: String = str(data.get("weapon", "pistol")).to_upper()
+	var raw_weapon: String = str(data.get("weapon", "pistol")).to_lower()
+	var weapon: String = str(WEAPON_DISPLAY_NAMES.get(raw_weapon, raw_weapon.to_upper()))
 	var score: int = int(data.get("score", 0))
 	var combo: int = int(data.get("combo", 0))
 	var ammo: int = int(data.get("ammo", 0))
@@ -130,7 +137,7 @@ func set_player_hud(player_id: String, data: Dictionary) -> void:
 		ammo_lbl.text = "RELOADING" if reloading else "%d/%d" % [ammo, max_ammo]
 		ammo_lbl.add_theme_color_override(
 			"font_color",
-			Color(0.984, 0.749, 0.141, 1.0) if reloading else Color(0.92, 0.96, 1.0, 1.0)
+			Color(0.961, 0.620, 0.043, 1.0) if reloading else Color(0.992, 0.941, 0.859, 1.0)
 		)
 	if pips_lbl != null:
 		pips_lbl.text = _build_ammo_pips(ammo, max_ammo)
@@ -139,17 +146,28 @@ func set_player_hud(player_id: String, data: Dictionary) -> void:
 
 func show_banner(
 	text: String,
-	color: Color = Color(0.133, 0.827, 0.933, 1.0),
+	color: Color = Color(0.961, 0.620, 0.043, 1.0),
 	duration: float = 1.6
 ) -> void:
 	if banner_panel == null or banner_label == null:
 		return
-	banner_label.text = text
+	var clean_text: String = _format_fantasy_banner(text)
+	if clean_text.contains("OVERDRIVE"):
+		clean_text = clean_text.replace("OVERDRIVE", "TIME FREEZE")
+	banner_label.text = clean_text
 	banner_label.add_theme_color_override("font_color", color)
 	_banner_duration = maxf(0.2, duration)
 	_banner_timer = _banner_duration
 	banner_panel.modulate = Color(1.0, 1.0, 1.0, 1.0)
 	banner_panel.visible = true
+
+
+static func _format_fantasy_banner(raw: String) -> String:
+	var out: String = raw
+	out = out.replace("OPERATION", "SIEGE DEFENSE")
+	out = out.replace("PARTY_BLITZ", "GOBLIN CARNIVAL")
+	out = out.replace("PARTY BLITZ", "GOBLIN CARNIVAL")
+	return out
 
 
 static func _build_ammo_pips(ammo: int, max_ammo: int) -> String:
@@ -159,7 +177,7 @@ static func _build_ammo_pips(ammo: int, max_ammo: int) -> String:
 	if ammo > 0 and filled == 0:
 		filled = 1
 	var out: String = ""
-	for i in range(count_cap):
+	for i: int in range(count_cap):
 		out += "|" if i < filled else "."
 	return out
 
@@ -187,9 +205,9 @@ func _sync_from_game_manager() -> void:
 	var mode_v: Variant = gm.get("mode")
 	var wave_v: Variant = gm.get("wave_index")
 	var timer_v: Variant = gm.get("match_time_remaining")
-	var mode_str: String = str(mode_v).to_upper() if mode_v is String else "OPERATION"
+	var mode_str: String = str(mode_v).to_upper() if mode_v is String else "SIEGE DEFENSE"
 	var wave_num: int = int(wave_v) if wave_v is int else 1
-	var banner_txt: String = "%s  ·  WAVE %d" % [mode_str, wave_num]
+	var banner_txt: String = "%s  ·  WAVE %d" % [_format_fantasy_banner(mode_str), wave_num]
 	var t_rem: float = float(timer_v) if (timer_v is float or timer_v is int) else 0.0
 	set_match_info(banner_txt, t_rem)
 
@@ -206,7 +224,7 @@ func _sync_from_game_manager() -> void:
 	var players_v: Variant = gm.get("players")
 	if players_v is Dictionary:
 		var players: Dictionary = players_v as Dictionary
-		for pid in PLAYER_IDS:
+		for pid: String in PLAYER_IDS:
 			var slot: Variant = players.get(pid, null)
 			if slot == null:
 				set_player_hud(pid, {"connected": false})

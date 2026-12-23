@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_wdef")
 weapon_id = "shotgun"
-display_name = "Scatter Shotgun"
+display_name = "Dragon Blunderbuss"
 damage = 28
 pellets = 5
 weakpoint_mult = 1.25

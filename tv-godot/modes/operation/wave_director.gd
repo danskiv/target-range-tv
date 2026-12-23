@@ -1,6 +1,6 @@
 class_name WaveDirector
 extends RefCounted
-## Timeline director (~165s) for Operation Mode with 1P..4P exact GDD scaling.
+## Timeline director (~165s) for Siege Defense Mode with 1P..4P exact scaling.
 
 const HP_SCALE_BY_PLAYERS: Dictionary = {
 	1: 1.0,
@@ -30,7 +30,7 @@ var team_shield_max: int = 100
 
 var elapsed_world_s: float = 0.0
 var current_wave_index: int = 1
-var current_wave_name: String = "OUTER BREACH"
+var current_wave_name: String = "SLIME & SWARM BREACH"
 var boss_spawned: bool = false
 
 var _waves: Array[WaveDef] = []
@@ -54,7 +54,7 @@ func configure(p_count: int) -> void:
 func reset() -> void:
 	elapsed_world_s = 0.0
 	current_wave_index = 1
-	current_wave_name = "OUTER BREACH"
+	current_wave_name = "SLIME & SWARM BREACH"
 	boss_spawned = false
 	_next_event_idx = 0
 	_pending_spawns.clear()
@@ -136,69 +136,72 @@ func _build_stage1_timeline() -> void:
 	_waves.clear()
 	_scheduled_events.clear()
 
-	# Wave 1 (0:00 - 0:35): Outer Breach
+	# Wave 1 (0:00 - 0:35): Slime & Swarm Breach
 	var w1 := WaveDef.new()
 	w1.wave_index = 1
-	w1.wave_name = "OUTER BREACH"
+	w1.wave_name = "SLIME & SWARM BREACH"
 	w1.start_time_s = 0.0
 	w1.end_time_s = 35.0
 	w1.spawns = [
-		{"time_s": 0.5, "type": "enemy", "enemy_id": "scout_drone", "lane": "drone"},
-		{"time_s": 2.0, "type": "enemy", "enemy_id": "cover_striker", "lane": "cover"},
-		{"time_s": 5.0, "type": "enemy", "enemy_id": "emp_core", "lane": "center"},
-		{"time_s": 8.0, "type": "enemy", "enemy_id": "cover_striker", "lane": "cover"},
-		{"time_s": 14.0, "type": "enemy", "enemy_id": "scout_drone", "lane": "drone"},
+		{"time_s": 0.5, "type": "enemy", "enemy_id": "splitting_slime", "lane": "center"},
+		{"time_s": 2.0, "type": "enemy", "enemy_id": "scout_drone", "lane": "drone"},
+		{"time_s": 4.5, "type": "enemy", "enemy_id": "frost_trap", "lane": "center"},
+		{"time_s": 6.5, "type": "enemy", "enemy_id": "cover_striker", "lane": "cover"},
+		{"time_s": 12.0, "type": "enemy", "enemy_id": "splitting_slime", "lane": "center"},
+		{"time_s": 16.0, "type": "enemy", "enemy_id": "fire_trap", "lane": "center"},
 		{"time_s": 19.0, "type": "enemy", "enemy_id": "scout_drone", "lane": "drone"},
-		{"time_s": 24.0, "type": "enemy", "enemy_id": "cover_striker", "lane": "cover"},
+		{"time_s": 25.0, "type": "enemy", "enemy_id": "cover_striker", "lane": "cover"},
 	]
 	_waves.append(w1)
 
-	# Wave 2 (0:35 - 1:15): Armored Push
+	# Wave 2 (0:35 - 1:15): Skeleton Siege & Traps
 	var w2 := WaveDef.new()
 	w2.wave_index = 2
-	w2.wave_name = "ARMORED PUSH"
+	w2.wave_name = "SKELETON SIEGE & TRAPS"
 	w2.start_time_s = 35.0
 	w2.end_time_s = 75.0
 	w2.crate_weapon_id = "shotgun"
 	w2.spawns = [
 		{"time_s": 35.5, "type": "crate", "weapon_id": "shotgun", "lane": "center"},
 		{"time_s": 36.0, "type": "enemy", "enemy_id": "aegis_heavy", "lane": "center"},
-		{"time_s": 38.0, "type": "enemy", "enemy_id": "cover_striker", "lane": "cover"},
-		{"time_s": 43.0, "type": "enemy", "enemy_id": "decoy_bot", "lane": "fore"},
-		{"time_s": 49.0, "type": "enemy", "enemy_id": "scout_drone", "lane": "drone"},
-		{"time_s": 55.0, "type": "enemy", "enemy_id": "aegis_heavy", "lane": "center"},
-		{"time_s": 60.0, "type": "enemy", "enemy_id": "cover_striker", "lane": "cover"},
+		{"time_s": 38.0, "type": "enemy", "enemy_id": "frost_trap", "lane": "center"},
+		{"time_s": 40.0, "type": "enemy", "enemy_id": "cover_striker", "lane": "cover"},
+		{"time_s": 44.0, "type": "enemy", "enemy_id": "decoy_bot", "lane": "fore"},
+		{"time_s": 49.0, "type": "enemy", "enemy_id": "splitting_slime", "lane": "center"},
+		{"time_s": 54.0, "type": "enemy", "enemy_id": "fire_trap", "lane": "center"},
+		{"time_s": 56.0, "type": "enemy", "enemy_id": "aegis_heavy", "lane": "center"},
+		{"time_s": 61.0, "type": "enemy", "enemy_id": "scout_drone", "lane": "drone"},
 		{"time_s": 64.0, "type": "crate", "weapon_id": "smg", "lane": "center"},
-		{"time_s": 67.0, "type": "enemy", "enemy_id": "decoy_bot", "lane": "fore"},
+		{"time_s": 68.0, "type": "enemy", "enemy_id": "decoy_bot", "lane": "fore"},
 	]
 	_waves.append(w2)
 
-	# Wave 3 (1:15 - 1:55): Cyber Swarm
+	# Wave 3 (1:15 - 1:55): Necro Vanguard
 	var w3 := WaveDef.new()
 	w3.wave_index = 3
-	w3.wave_name = "CYBER SWARM"
+	w3.wave_name = "NECRO VANGUARD"
 	w3.start_time_s = 75.0
 	w3.end_time_s = 115.0
 	w3.crate_weapon_id = "rail"
 	w3.spawns = [
 		{"time_s": 75.5, "type": "crate", "weapon_id": "rail", "lane": "center"},
 		{"time_s": 76.0, "type": "enemy", "enemy_id": "aegis_heavy", "lane": "center"},
-		{"time_s": 77.0, "type": "enemy", "enemy_id": "aegis_heavy", "lane": "center"},
-		{"time_s": 79.0, "type": "enemy", "enemy_id": "emp_core", "lane": "center"},
-		{"time_s": 80.0, "type": "enemy", "enemy_id": "emp_core", "lane": "center"},
-		{"time_s": 83.0, "type": "enemy", "enemy_id": "cover_striker", "lane": "cover"},
-		{"time_s": 87.0, "type": "enemy", "enemy_id": "cover_striker", "lane": "cover"},
+		{"time_s": 77.5, "type": "enemy", "enemy_id": "splitting_slime", "lane": "center"},
+		{"time_s": 79.0, "type": "enemy", "enemy_id": "frost_trap", "lane": "center"},
+		{"time_s": 81.0, "type": "enemy", "enemy_id": "fire_trap", "lane": "center"},
+		{"time_s": 84.0, "type": "enemy", "enemy_id": "cover_striker", "lane": "cover"},
+		{"time_s": 88.0, "type": "enemy", "enemy_id": "aegis_heavy", "lane": "center"},
 		{"time_s": 92.0, "type": "enemy", "enemy_id": "scout_drone", "lane": "drone"},
-		{"time_s": 98.0, "type": "enemy", "enemy_id": "cover_striker", "lane": "cover"},
-		{"time_s": 103.0, "type": "enemy", "enemy_id": "scout_drone", "lane": "drone"},
-		{"time_s": 108.0, "type": "enemy", "enemy_id": "decoy_bot", "lane": "fore"},
+		{"time_s": 97.0, "type": "enemy", "enemy_id": "splitting_slime", "lane": "center"},
+		{"time_s": 102.0, "type": "enemy", "enemy_id": "cover_striker", "lane": "cover"},
+		{"time_s": 107.0, "type": "enemy", "enemy_id": "decoy_bot", "lane": "fore"},
 	]
 	_waves.append(w3)
 
-	# Boss Wave (1:55 - 2:45+): VALKYRIE MECH
+	# Boss Wave (1:55 - 2:45+): DREAD NECRO-LORD
 	var w4 := WaveDef.new()
 	w4.wave_index = 4
-	w4.wave_name = "VALKYRIE MECH"
+	w4.wave_name = "DREAD NECRO-LORD"
 	w4.start_time_s = 115.0
 	w4.end_time_s = 165.0
 	w4.is_boss_wave = true

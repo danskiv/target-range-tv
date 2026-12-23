@@ -1,18 +1,26 @@
 class_name RoundSummaryOverlay
 extends CanvasLayer
-## Responsive 1280x720 Round Summary & Top-5 Leaderboard Overlay (Layer 60).
-## Supports Operation (Victory/Defeat, Team Score, Accuracy %, Boss Defeated, Per-Player)
-## and Party Blitz (Podium standings + Unique Titles + Top-5 Leaderboard).
-## Interactive via TV D-pad (ui_left/right + ui_accept) OR crosshair handle_shot(norm_pos).
+## Responsive 1280x720 MONSTER BASTION Round Summary & Leaderboard Overlay (Layer 60).
+## Supports Siege Defense (Victory/Defeat, Bastion Score, Accuracy %, Overlord Slain)
+## and Goblin Carnival (Hero Podium Standings + Fantasy Titles + Top-5 Leaderboard).
 
 signal play_again_requested
 signal return_lobby_requested
 
-const COLOR_CYAN: Color = Color("#22D3EE")
-const COLOR_MAGENTA: Color = Color("#E879F9")
-const COLOR_GOLD: Color = Color("#FBBF24")
+const COLOR_ARCANE: Color = Color("#38BDF8")
+const COLOR_CRIMSON: Color = Color("#DC2626")
+const COLOR_GOLD: Color = Color("#F59E0B")
 const COLOR_EMERALD: Color = Color("#4ADE80")
 const COLOR_RED: Color = Color("#F87171")
+
+const FANTASY_TITLES: Dictionary = {
+	"APEX MARKSMAN": "BASTION CHAMPION",
+	"DEADEYE": "EAGLE-EYE ARCHER",
+	"TRIGGER HAPPY": "IRON VOLLEY",
+	"SPEED DEMON": "QUICKSILVER DUELIST",
+	"MISSILE BUSTER": "WARD BREAKER",
+	"PACIFIST": "PEACEFUL SQUIRE",
+}
 
 const FALLBACK_PLAY_AGAIN_NORM := Rect2(0.22, 0.82, 0.27, 0.11)
 const FALLBACK_RETURN_LOBBY_NORM := Rect2(0.51, 0.82, 0.27, 0.11)
@@ -82,19 +90,26 @@ func show_operation_results(results: Dictionary) -> void:
 	var boss_defeated: bool = bool(results.get("boss_defeated", false))
 
 	if header_title != null:
-		header_title.text = "OPERATION COMPLETE — VICTORY" if victory else "OPERATION FAILED — DEFEAT"
+		header_title.text = (
+			"SIEGE DEFENSE COMPLETE — VICTORY"
+			if victory
+			else "SIEGE DEFENSE FAILED — DEFEAT"
+		)
 		header_title.add_theme_color_override("font_color", COLOR_EMERALD if victory else COLOR_RED)
 	if header_sub != null:
-		header_sub.text = "STAGE %d · CYBER HANGAR DEBRIEF" % maxi(1, int(results.get("stage", 1)))
+		header_sub.text = (
+			"STAGE %d · MONSTER BASTION COURTYARD DEBRIEF"
+			% maxi(1, int(results.get("stage", 1)))
+		)
 
 	_set_stat_cards(
-		"TEAM SCORE", "%d" % team_score, COLOR_GOLD,
-		"ACCURACY", "%d%%" % acc_pct, COLOR_CYAN,
-		"BOSS DEFEATED", "YES" if boss_defeated else "NO", COLOR_EMERALD if boss_defeated else COLOR_RED
+		"BASTION SCORE", "%d" % team_score, COLOR_GOLD,
+		"ACCURACY", "%d%%" % acc_pct, COLOR_ARCANE,
+		"OVERLORD SLAIN", "YES" if boss_defeated else "NO", COLOR_EMERALD if boss_defeated else COLOR_RED
 	)
 
 	if left_title != null:
-		left_title.text = "PILOT BREAKDOWN"
+		left_title.text = "HERO BREAKDOWN"
 	_clear_rows(left_rows)
 
 	var players_raw: Variant = results.get("players", [])
@@ -110,13 +125,13 @@ func show_operation_results(results: Dictionary) -> void:
 				var line: String = "%s   %d pts   %d%% acc   %d crits   x%d max" % [
 					pid, p_score, p_acc, p_crits, p_combo
 				]
-				_add_row(left_rows, line, Color(str(PlayerSlot.PALETTE.get(pid, "#22D3EE"))))
+				_add_row(left_rows, line, Color(str(PlayerSlot.PALETTE.get(pid, "#38BDF8"))))
 	else:
-		_add_row(left_rows, "NO PILOT TELEMETRY RECORDED", Color(0.7, 0.78, 0.9, 1.0))
+		_add_row(left_rows, "NO HERO CHRONICLES RECORDED", Color(0.84, 0.76, 0.66, 1.0))
 
 	if right_title != null:
-		right_title.text = "TOP 5 OPERATION LEADERBOARD"
-	_populate_leaderboard(SaveStore.get_operation_leaderboard(), false)
+		right_title.text = "TOP 5 SIEGE DEFENSE LEADERBOARD"
+	_populate_leaderboard(_get_leaderboard(false), false)
 
 	set_focused_action("play_again")
 	visible = true
@@ -130,19 +145,19 @@ func show_blitz_results(results: Dictionary) -> void:
 	var winner_acc: int = clampi(int(results.get("winner_accuracy_pct", 0)), 0, 100)
 
 	if header_title != null:
-		header_title.text = "PARTY BLITZ — PODIUM CEREMONY"
+		header_title.text = "GOBLIN CARNIVAL — PODIUM CEREMONY"
 		header_title.add_theme_color_override("font_color", COLOR_GOLD)
 	if header_sub != null:
-		header_sub.text = "CHAMPION: %s  ·  3-ROUND ARCADE GAUNTLET" % winner_id
+		header_sub.text = "CHAMPION: %s  ·  MONSTER BASTION CARNIVAL TRIALS" % winner_id
 
 	_set_stat_cards(
-		"CHAMPION", winner_id, Color(str(PlayerSlot.PALETTE.get(winner_id, "#FBBF24"))),
+		"CHAMPION", winner_id, Color(str(PlayerSlot.PALETTE.get(winner_id, "#F59E0B"))),
 		"WINNING SCORE", "%d" % winner_score, COLOR_GOLD,
-		"WINNER ACCURACY", "%d%%" % winner_acc, COLOR_CYAN
+		"WINNER ACCURACY", "%d%%" % winner_acc, COLOR_ARCANE
 	)
 
 	if left_title != null:
-		left_title.text = "PODIUM STANDINGS & UNIQUE TITLES"
+		left_title.text = "HERO PODIUM & GUILD HONORS"
 	_clear_rows(left_rows)
 
 	if not standings.is_empty():
@@ -153,20 +168,25 @@ func show_blitz_results(results: Dictionary) -> void:
 				var pid: String = str(p.get("player_id", "P1"))
 				var p_score: int = int(p.get("score", 0))
 				var p_acc: int = clampi(int(p.get("accuracy_pct", 0)), 0, 100)
-				var title: String = str(p.get("title", "APEX MARKSMAN"))
+				var raw_title: String = str(p.get("title", "APEX MARKSMAN"))
+				var title: String = str(FANTASY_TITLES.get(raw_title, raw_title))
 				var react_ms: int = int(p.get("best_reaction_ms", 0))
 				var react_str: String = (" · %dms" % react_ms) if react_ms > 0 else ""
 				var line: String = "#%d %s  |  %d pts (%d%%%s)  [%s]" % [
 					rank, pid, p_score, p_acc, react_str, title
 				]
-				var col: Color = COLOR_GOLD if rank == 1 else Color(str(PlayerSlot.PALETTE.get(pid, "#22D3EE")))
+				var col: Color = (
+					COLOR_GOLD
+					if rank == 1
+					else Color(str(PlayerSlot.PALETTE.get(pid, "#38BDF8")))
+				)
 				_add_row(left_rows, line, col)
 	else:
-		_add_row(left_rows, "NO STANDINGS RECORDED", Color(0.7, 0.78, 0.9, 1.0))
+		_add_row(left_rows, "NO STANDINGS RECORDED", Color(0.84, 0.76, 0.66, 1.0))
 
 	if right_title != null:
-		right_title.text = "TOP 5 PARTY BLITZ LEADERBOARD"
-	_populate_leaderboard(SaveStore.get_blitz_leaderboard(), true)
+		right_title.text = "TOP 5 GOBLIN CARNIVAL LEADERBOARD"
+	_populate_leaderboard(_get_leaderboard(true), true)
 
 	set_focused_action("play_again")
 	visible = true
@@ -296,7 +316,7 @@ func _populate_leaderboard(entries: Array[Dictionary], is_blitz: bool) -> void:
 	_clear_rows(right_rows)
 	var limit: int = mini(entries.size(), 5)
 	if limit == 0:
-		_add_row(right_rows, "NO RECORDS YET", Color(0.7, 0.78, 0.9, 1.0))
+		_add_row(right_rows, "NO RECORDS YET", Color(0.84, 0.76, 0.66, 1.0))
 		return
 	for i: int in range(limit):
 		var e: Dictionary = entries[i]
@@ -310,7 +330,7 @@ func _populate_leaderboard(entries: Array[Dictionary], is_blitz: bool) -> void:
 		else:
 			var stage: int = int(e.get("stage", 1))
 			line = "#%d  %d pts  ·  STG %d  (%d%%, %dP)" % [i + 1, score, stage, acc, players]
-		var col: Color = COLOR_GOLD if i == 0 else Color(0.85, 0.92, 1.0, 1.0)
+		var col: Color = COLOR_GOLD if i == 0 else Color(0.96, 0.90, 0.80, 1.0)
 		_add_row(right_rows, line, col)
 
 
@@ -347,11 +367,11 @@ func _apply_focus_visuals() -> void:
 	if btn_play_again != null:
 		var is_play: bool = (_focused_action == "play_again")
 		btn_play_again.text = "▶ PLAY AGAIN" if is_play else "PLAY AGAIN"
-		btn_play_again.modulate = COLOR_GOLD if is_play else Color(0.75, 0.85, 0.95, 0.85)
+		btn_play_again.modulate = COLOR_GOLD if is_play else Color(0.84, 0.76, 0.66, 0.88)
 	if btn_return_lobby != null:
 		var is_lobby: bool = (_focused_action == "return_lobby")
 		btn_return_lobby.text = "▶ RETURN TO LOBBY" if is_lobby else "RETURN TO LOBBY"
-		btn_return_lobby.modulate = COLOR_GOLD if is_lobby else Color(0.75, 0.85, 0.95, 0.85)
+		btn_return_lobby.modulate = COLOR_GOLD if is_lobby else Color(0.84, 0.76, 0.66, 0.88)
 
 
 func _get_vp_size() -> Vector2:
@@ -365,5 +385,23 @@ func _get_vp_size() -> Vector2:
 	return Vector2(1280.0, 720.0)
 
 
+func _get_leaderboard(is_blitz: bool) -> Array[Dictionary]:
+	var store: Node = get_node_or_null("/root/SaveStore")
+	if store == null:
+		return []
+	var method: String = "get_blitz_leaderboard" if is_blitz else "get_operation_leaderboard"
+	if not store.has_method(method):
+		return []
+	var raw: Variant = store.call(method)
+	var out: Array[Dictionary] = []
+	if raw is Array:
+		for item: Variant in raw:
+			if item is Dictionary:
+				out.append(item as Dictionary)
+	return out
+
+
 func _play_sfx(sfx_id: String, path: String) -> void:
-	AudioDirector.play_sfx(sfx_id, path)
+	var ad: Node = get_node_or_null("/root/AudioDirector")
+	if ad != null and ad.has_method("play_sfx"):
+		ad.call("play_sfx", sfx_id, path)

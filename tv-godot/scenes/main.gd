@@ -84,6 +84,46 @@ func _process(delta: float) -> void:
 			_tick_active_gameplay(real_dt)
 
 
+func _input(event: InputEvent) -> void:
+	if (
+		GameManager.state == GameManager.GameState.BOOT
+		or GameManager.state == GameManager.GameState.CALIBRATING
+	):
+		return
+	if event is InputEventMouseMotion:
+		var mm: InputEventMouseMotion = event as InputEventMouseMotion
+		var pid: String = _ensure_desktop_mouse_connected()
+		if pid.is_empty():
+			return
+		var aim_norm: Vector2 = _viewport_pos_to_norm(mm.position)
+		_apply_desktop_aim(pid, aim_norm)
+	elif event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		var pid: String = _ensure_desktop_mouse_connected()
+		if pid.is_empty():
+			return
+		var aim_norm: Vector2 = _viewport_pos_to_norm(mb.position)
+		_apply_desktop_aim(pid, aim_norm)
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed:
+				if GameManager.state == GameManager.GameState.RESULTS:
+					if round_summary != null and round_summary.visible:
+						var slot: PlayerSlot = GameManager.get_slot(pid)
+						var wid: String = slot.weapon_id if slot != null else "pistol"
+						if crosshair_layer != null:
+							crosshair_layer.trigger_shot(pid, wid)
+						_play_weapon_sfx(wid)
+						_emit_aim_tracer(pid, aim_norm, 20.0)
+						round_summary.handle_shot(aim_norm)
+						get_viewport().set_input_as_handled()
+				else:
+					GameManager.handle_fire_start(pid, 0)
+			else:
+				GameManager.handle_fire_stop(pid, 0)
+		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
+			GameManager.handle_controller_action(pid, "RELOAD")
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey):
 		return
@@ -97,6 +137,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			_dev_start_mode("party_blitz")
 		KEY_ESCAPE:
 			_return_to_lobby_clean()
+		KEY_R:
+			_desktop_action("RELOAD")
+		KEY_1:
+			_desktop_action("WEAPON_SELECT", {"weapon": "pistol"})
+		KEY_2:
+			_desktop_action("WEAPON_SELECT", {"weapon": "shotgun"})
+		KEY_3:
+			_desktop_action("WEAPON_SELECT", {"weapon": "smg"})
+		KEY_4:
+			_desktop_action("WEAPON_SELECT", {"weapon": "rail"})
+		KEY_SPACE:
+			_desktop_action("OVERDRIVE_TRIGGER")
 
 
 func sync_lobby_ui() -> void:
@@ -705,11 +757,70 @@ func _dev_start_mode(mode_id: String) -> void:
 		var slot: PlayerSlot = GameManager.get_slot("P1")
 		if slot != null:
 			slot.slot_state = PlayerSlot.SlotState.CONNECTED
-			slot.name = "DEV_P1"
-			slot.device_id = "dev_local_p1"
+			slot.name = "MOUSE PILOT"
+			slot.device_id = "local_mouse"
 			GameManager.player_connected.emit("P1", false)
 	GameManager.selected_mode = mode_id
 	GameManager.start_countdown()
+
+
+func _resolve_desktop_slot_id() -> String:
+	for slot: PlayerSlot in GameManager.slots:
+		if slot.slot_state == PlayerSlot.SlotState.CONNECTED and (
+			slot.device_id == "local_mouse" or slot.device_id == "dev_local_p1"
+		):
+			return slot.player_id
+	var p1: PlayerSlot = GameManager.get_slot("P1")
+	if p1 != null and p1.slot_state != PlayerSlot.SlotState.CONNECTED:
+		return "P1"
+	for slot: PlayerSlot in GameManager.slots:
+		if slot.slot_state == PlayerSlot.SlotState.FREE:
+			return slot.player_id
+	return ""
+
+
+func _ensure_desktop_mouse_connected() -> String:
+	var pid: String = _resolve_desktop_slot_id()
+	if pid.is_empty():
+		return ""
+	var slot: PlayerSlot = GameManager.get_slot(pid)
+	if slot == null:
+		return ""
+	if slot.slot_state != PlayerSlot.SlotState.CONNECTED:
+		slot.slot_state = PlayerSlot.SlotState.CONNECTED
+		slot.name = "MOUSE PILOT"
+		slot.device_id = "local_mouse"
+		slot.reconnect_token = ""
+		slot.raw_q_valid = true
+		GameManager.player_connected.emit(pid, false)
+	return pid
+
+
+func _viewport_pos_to_norm(vp_pos: Vector2) -> Vector2:
+	var vp: Viewport = get_viewport()
+	var vp_size: Vector2 = vp.get_visible_rect().size if vp != null else Vector2(1280.0, 720.0)
+	return Vector2(
+		clampf(vp_pos.x / maxf(vp_size.x, 1.0), 0.0, 1.0),
+		clampf(vp_pos.y / maxf(vp_size.y, 1.0), 0.0, 1.0)
+	)
+
+
+func _apply_desktop_aim(pid: String, aim_norm: Vector2) -> void:
+	GameManager.handle_aim(pid, aim_norm, true)
+	var slot: PlayerSlot = GameManager.get_slot(pid)
+	if slot != null and (slot.device_id == "local_mouse" or slot.device_id == "dev_local_p1"):
+		slot.aim_smoothed = aim_norm
+
+
+func _desktop_action(action: String, payload: Dictionary = {}) -> void:
+	var pid: String = _resolve_desktop_slot_id()
+	if pid.is_empty():
+		return
+	var slot: PlayerSlot = GameManager.get_slot(pid)
+	if slot == null or slot.slot_state != PlayerSlot.SlotState.CONNECTED:
+		pid = _ensure_desktop_mouse_connected()
+	if not pid.is_empty():
+		GameManager.handle_controller_action(pid, action, payload)
 
 
 func _resolve_muzzle_origin(player_id: String, fallback_pos: Vector3) -> Vector3:

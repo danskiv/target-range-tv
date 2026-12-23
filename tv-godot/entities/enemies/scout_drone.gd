@@ -1,14 +1,16 @@
 class_name ScoutDrone
 extends EnemyBase
-## Fast sine/figure-8 flying drone across mid/upper Z-lanes.
+## Fast sine/figure-8 flying Venom Wasp (Wasp.glb) across mid/upper Z-lanes.
 
 const DEFAULT_DEF_PATH: String = "res://entities/defs/scout_drone.tres"
+const WASP_GLB_PATH: String = "res://assets/models/creatures/Wasp.glb"
+const ANIM_FLY: String = "WaspArmature|Wasp_Flying"
+const ANIM_ATTACK: String = "WaspArmature|Wasp_Attack"
+const ANIM_DEATH: String = "WaspArmature|Wasp_Death"
 
 var _phase: float = 0.0
 var _attack_timer_s: float = 8.5
-var _body_mesh: MeshInstance3D = null
-var _wing_l: MeshInstance3D = null
-var _wing_r: MeshInstance3D = null
+var _attack_anim_timer_s: float = 0.0
 var _eye_mesh: MeshInstance3D = null
 
 
@@ -21,6 +23,12 @@ func _init() -> void:
 			setup_from_def(res as EnemyDef, 1.0)
 
 
+func _on_setup_from_def(_hp_scale: float) -> void:
+	_attack_timer_s = 8.5
+	_attack_anim_timer_s = 0.0
+	play_anim(ANIM_FLY, true)
+
+
 func _on_tick_world(world_dt: float) -> void:
 	var spd: float = enemy_def.move_speed if enemy_def != null else 4.2
 	var freq: float = spd * 0.45
@@ -29,11 +37,22 @@ func _on_tick_world(world_dt: float) -> void:
 	position.y = spawn_origin.y + sin(t * 2.0) * 0.65
 	position.z = spawn_origin.z + cos(t * 0.5) * 0.8
 
+	if _attack_anim_timer_s > 0.0:
+		_attack_anim_timer_s = maxf(0.0, _attack_anim_timer_s - world_dt)
+		if _attack_anim_timer_s <= 0.0:
+			play_anim(ANIM_FLY, true)
+
 	_attack_timer_s -= world_dt
 	if _attack_timer_s <= 0.0:
 		_attack_timer_s = 8.5
+		_attack_anim_timer_s = 0.65
+		play_anim(ANIM_ATTACK, false)
 		var dmg: int = enemy_def.team_shield_damage if enemy_def != null else 8
 		team_attack_landed.emit(dmg, self)
+
+
+func _on_killed(_killer_id: String) -> void:
+	play_anim(ANIM_DEATH, false)
 
 
 func get_body_world_pos() -> Vector3:
@@ -50,54 +69,44 @@ func get_weakpoint_descriptors() -> Array[Dictionary]:
 
 
 func _build_visuals() -> void:
-	if _body_mesh != null:
+	if _model_root != null or _eye_mesh != null:
 		return
-	var hull_mat: Material = _load_shared_material(MAT_DARK_HULL_PATH, Color(0.08, 0.12, 0.2))
-	var trim_mat: Material = _load_shared_material(MAT_METALLIC_TRIM_PATH, Color(0.2, 0.28, 0.4))
-	var cyan_mat: Material = _load_shared_material(MAT_EMISSIVE_CYAN_PATH, Color(0.13, 0.83, 0.93))
-
-	_body_mesh = MeshInstance3D.new()
-	_body_mesh.name = "Hull"
-	var body_prism := SphereMesh.new()
-	body_prism.radius = 0.48
-	body_prism.height = 0.64
-	body_prism.radial_segments = 6
-	body_prism.rings = 3
-	_body_mesh.mesh = body_prism
-	_body_mesh.material_override = hull_mat
-	add_child(_body_mesh)
-	_register_flash_mesh(_body_mesh)
-
-	_wing_l = MeshInstance3D.new()
-	_wing_l.name = "LeftWing"
-	var wing_box := BoxMesh.new()
-	wing_box.size = Vector3(0.75, 0.1, 0.38)
-	_wing_l.mesh = wing_box
-	_wing_l.position = Vector3(-0.68, 0.08, 0.0)
-	_wing_l.rotation_degrees = Vector3(0.0, 0.0, -14.0)
-	_wing_l.material_override = trim_mat
-	add_child(_wing_l)
-	_register_flash_mesh(_wing_l)
-
-	_wing_r = MeshInstance3D.new()
-	_wing_r.name = "RightWing"
-	_wing_r.mesh = wing_box
-	_wing_r.position = Vector3(0.68, 0.08, 0.0)
-	_wing_r.rotation_degrees = Vector3(0.0, 0.0, 14.0)
-	_wing_r.material_override = trim_mat
-	add_child(_wing_r)
-	_register_flash_mesh(_wing_r)
+	var wasp_model: Node3D = _load_glb_model(
+		WASP_GLB_PATH,
+		Vector3(0.45, 0.45, 0.45),
+		Vector3(0.0, -0.92, 0.0),
+		Vector3(0.0, -90.0, 0.0),
+		true
+	)
+	if wasp_model != null:
+		play_anim(ANIM_FLY, true)
+	else:
+		var hull_mat: Material = _load_shared_material(MAT_DARK_HULL_PATH, Color(0.08, 0.18, 0.12))
+		var fallback := MeshInstance3D.new()
+		fallback.name = "FallbackWasp"
+		var body_prism := SphereMesh.new()
+		body_prism.radius = 0.48
+		body_prism.height = 0.64
+		fallback.mesh = body_prism
+		fallback.material_override = hull_mat
+		add_child(fallback)
+		_register_flash_mesh(fallback)
 
 	_eye_mesh = MeshInstance3D.new()
-	_eye_mesh.name = "EyeCore"
+	_eye_mesh.name = "VenomCore"
 	var eye_sphere := SphereMesh.new()
-	eye_sphere.radius = 0.2
-	eye_sphere.height = 0.4
+	eye_sphere.radius = 0.15
+	eye_sphere.height = 0.3
 	eye_sphere.radial_segments = 8
 	eye_sphere.rings = 4
 	_eye_mesh.mesh = eye_sphere
-	_eye_mesh.position = Vector3(0.0, 0.0, 0.36)
-	_eye_mesh.material_override = cyan_mat
+	_eye_mesh.position = Vector3(0.0, 0.05, 0.36)
+	var venom_mat := StandardMaterial3D.new()
+	venom_mat.albedo_color = Color(0.55, 1.0, 0.2, 1.0)
+	venom_mat.emission_enabled = true
+	venom_mat.emission = Color(0.55, 1.0, 0.2, 1.0)
+	venom_mat.emission_energy_multiplier = 2.0
+	_eye_mesh.material_override = venom_mat
 	_eye_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_eye_mesh)
 

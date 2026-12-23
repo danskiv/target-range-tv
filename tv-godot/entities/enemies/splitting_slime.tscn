@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/splitting_slime.gd" id="1_slime"]
+[ext_resource type="Resource" path="res://entities/defs/splitting_slime.tres" id="2_def"]
+
+[node name="SplittingSlime" type="Node3D"]
+script = ExtResource("1_slime")
+enemy_def = ExtResource("2_def")

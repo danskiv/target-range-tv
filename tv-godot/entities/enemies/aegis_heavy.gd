@@ -1,14 +1,19 @@
 class_name AegisHeavy
 extends EnemyBase
-## Heavy advancing unit behind a Front Energy Shield with a 2.0x shoulder weakpoint.
+## Armored Skeleton Brute (Skeleton_Warrior.glb 1.25x) behind Front Shield + 2.0x Skull Weakpoint.
 
 const DEFAULT_DEF_PATH: String = "res://entities/defs/aegis_heavy.tres"
+const WARRIOR_GLB_PATH: String = "res://assets/models/skeletons/Skeleton_Warrior.glb"
 const BREACH_Z_LIMIT: float = -3.8
 const BREACH_ATTACK_INTERVAL_S: float = 3.5
 
+const ANIM_WALK: String = "Walking_D_Skeletons"
+const ANIM_BLOCK: String = "Blocking"
+const ANIM_STAGGER: String = "Hit_B"
+const ANIM_DEATH: String = "Death_A"
+
 var _breach_timer_s: float = 1.5
-var _body_mesh: MeshInstance3D = null
-var _shoulder_wp_mesh: MeshInstance3D = null
+var _head_wp_mesh: MeshInstance3D = null
 var _shield_mesh: MeshInstance3D = null
 var _shield_hitbox: Area3D = null
 
@@ -24,13 +29,18 @@ func _init() -> void:
 func _on_setup_from_def(_hp_scale: float) -> void:
 	shield_active = true
 	_breach_timer_s = 1.5
+	play_anim(ANIM_WALK, true)
 
 
 func _on_tick_world(world_dt: float) -> void:
 	var spd: float = enemy_def.move_speed if enemy_def != null else 1.35
 	if position.z < BREACH_Z_LIMIT:
 		position.z = minf(BREACH_Z_LIMIT, position.z + spd * world_dt)
+		if shield_stagger_remaining_s <= 0.0:
+			play_anim(ANIM_WALK, true)
 	else:
+		if shield_stagger_remaining_s <= 0.0:
+			play_anim(ANIM_BLOCK, true)
 		_breach_timer_s -= world_dt
 		if _breach_timer_s <= 0.0:
 			_breach_timer_s = BREACH_ATTACK_INTERVAL_S
@@ -43,6 +53,7 @@ func _on_shield_staggered() -> void:
 		_shield_mesh.visible = false
 	if _shield_hitbox != null:
 		_shield_hitbox.set_meta("shield_active", false)
+	play_anim(ANIM_STAGGER, false)
 
 
 func _on_shield_restored() -> void:
@@ -51,18 +62,30 @@ func _on_shield_restored() -> void:
 		_shield_mesh.visible = alive
 	if _shield_hitbox != null:
 		_shield_hitbox.set_meta("shield_active", true)
+	if alive:
+		play_anim(ANIM_WALK if position.z < BREACH_Z_LIMIT else ANIM_BLOCK, true)
+
+
+func _on_killed(_killer_id: String) -> void:
+	if _shield_mesh != null:
+		_shield_mesh.visible = false
+	play_anim(ANIM_DEATH, false)
+
+
+func get_body_world_pos() -> Vector3:
+	return global_position + Vector3(0.0, 1.3, 0.0)
 
 
 func get_shield_world_pos() -> Vector3:
-	return global_position + Vector3(-0.15, 1.05, 0.92)
+	return global_position + Vector3(0.0, 1.12, 0.96)
 
 
 func get_weakpoint_descriptors() -> Array[Dictionary]:
 	return [{
-		"part_id": "shoulder_core",
-		"world_pos": global_position + Vector3(1.15, 1.75, 0.12),
-		"radius_m": 0.42,
-		"radius_px": 16.0,
+		"part_id": "head",
+		"world_pos": global_position + Vector3(0.0, 2.28, 0.12),
+		"radius_m": 0.44,
+		"radius_px": 18.0,
 	}]
 
 
@@ -91,7 +114,7 @@ func intersect_ray_candidates(ray_origin: Vector3, ray_dir: Vector3) -> Array[Di
 
 	for wp: Dictionary in get_weakpoint_descriptors():
 		var wp_pos: Vector3 = wp.get("world_pos", get_body_world_pos())
-		var wp_r: float = float(wp.get("radius_m", 0.42))
+		var wp_r: float = float(wp.get("radius_m", 0.44))
 		var d_wp: float = _ray_sphere_dist(ray_origin, dir, wp_pos, wp_r)
 		if d_wp >= 0.0:
 			out.append({
@@ -106,7 +129,7 @@ func intersect_ray_candidates(ray_origin: Vector3, ray_dir: Vector3) -> Array[Di
 			})
 
 	var body_pos: Vector3 = get_body_world_pos()
-	var d_body: float = _ray_sphere_dist(ray_origin, dir, body_pos, 0.85)
+	var d_body: float = _ray_sphere_dist(ray_origin, dir, body_pos, 0.92)
 	if d_body >= 0.0:
 		out.append({
 			"id": "%d_body" % entity_uid,
@@ -122,56 +145,66 @@ func intersect_ray_candidates(ray_origin: Vector3, ray_dir: Vector3) -> Array[Di
 
 
 func _build_visuals() -> void:
-	if _body_mesh != null:
+	if _model_root != null or _shield_mesh != null:
 		return
-	var hull_mat: Material = _load_shared_material(MAT_DARK_HULL_PATH, Color(0.06, 0.09, 0.16))
+	var model: Node3D = _load_glb_model(
+		WARRIOR_GLB_PATH,
+		Vector3(1.25, 1.25, 1.25),
+		Vector3.ZERO,
+		Vector3.ZERO,
+		true
+	)
+	if model != null:
+		play_anim(ANIM_WALK, true)
+	else:
+		var hull_mat: Material = _load_shared_material(MAT_DARK_HULL_PATH, Color(0.18, 0.16, 0.2))
+		var fallback := MeshInstance3D.new()
+		fallback.name = "FallbackBrute"
+		var hull_box := BoxMesh.new()
+		hull_box.size = Vector3(1.25, 2.0, 0.9)
+		fallback.mesh = hull_box
+		fallback.position = Vector3(0.0, 1.15, 0.0)
+		fallback.material_override = hull_mat
+		add_child(fallback)
+		_register_flash_mesh(fallback)
+
 	var amber_mat: Material = _load_shared_material(MAT_EMISSIVE_AMBER_PATH, Color(0.98, 0.75, 0.14))
-
-	_body_mesh = MeshInstance3D.new()
-	_body_mesh.name = "HeavyHull"
-	var hull_box := BoxMesh.new()
-	hull_box.size = Vector3(1.25, 1.85, 0.9)
-	_body_mesh.mesh = hull_box
-	_body_mesh.position = Vector3(0.0, 1.05, 0.0)
-	_body_mesh.material_override = hull_mat
-	add_child(_body_mesh)
-	_register_flash_mesh(_body_mesh)
-
-	_shoulder_wp_mesh = MeshInstance3D.new()
-	_shoulder_wp_mesh.name = "ShoulderWeakpoint"
-	var wp_sphere := SphereMesh.new()
-	wp_sphere.radius = 0.34
-	wp_sphere.height = 0.68
-	wp_sphere.radial_segments = 8
-	wp_sphere.rings = 4
-	_shoulder_wp_mesh.mesh = wp_sphere
-	_shoulder_wp_mesh.position = Vector3(1.15, 1.75, 0.12)
-	_shoulder_wp_mesh.material_override = amber_mat
-	_shoulder_wp_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_shoulder_wp_mesh)
+	_head_wp_mesh = MeshInstance3D.new()
+	_head_wp_mesh.name = "SkullWeakpointHalo"
+	var wp_ring := TorusMesh.new()
+	wp_ring.inner_radius = 0.28
+	wp_ring.outer_radius = 0.36
+	wp_ring.rings = 14
+	wp_ring.ring_segments = 6
+	_head_wp_mesh.mesh = wp_ring
+	_head_wp_mesh.position = Vector3(0.0, 2.28, 0.12)
+	_head_wp_mesh.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	_head_wp_mesh.material_override = amber_mat
+	_head_wp_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_head_wp_mesh)
 
 	_shield_mesh = MeshInstance3D.new()
 	_shield_mesh.name = "FrontShield"
 	_shield_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var shield_box := BoxMesh.new()
-	shield_box.size = Vector3(1.45, 1.85, 0.12)
+	shield_box.size = Vector3(1.55, 1.75, 0.12)
 	_shield_mesh.mesh = shield_box
-	_shield_mesh.position = Vector3(-0.15, 1.05, 0.92)
+	_shield_mesh.position = Vector3(0.0, 1.12, 0.96)
 	var sh_mat := StandardMaterial3D.new()
 	sh_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sh_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	sh_mat.albedo_color = Color(0.13, 0.83, 0.93, 0.42)
+	sh_mat.albedo_color = Color(0.22, 0.78, 1.0, 0.38)
 	sh_mat.emission_enabled = true
-	sh_mat.emission = Color(0.13, 0.83, 0.93, 1.0)
+	sh_mat.emission = Color(0.22, 0.78, 1.0, 1.0)
 	sh_mat.emission_energy_multiplier = 1.6
 	_shield_mesh.material_override = sh_mat
 	_shield_mesh.visible = shield_active
 	add_child(_shield_mesh)
 
 	_shield_hitbox = _create_hitbox(
-		"ShieldHitbox", 0.95, Vector3(-0.15, 1.05, 0.92), "shield", "shield"
+		"ShieldHitbox", 0.95, Vector3(0.0, 1.12, 0.96), "shield", "shield"
 	)
-	_create_hitbox("BodyHitbox", 0.85, Vector3(0.0, 1.1, 0.0), "body", "body")
+	_create_hitbox("BodyHitbox", 0.92, Vector3(0.0, 1.3, 0.0), "body", "body")
 	_create_hitbox(
-		"ShoulderWeakpointHitbox", 0.42, Vector3(1.15, 1.75, 0.12), "weakpoint", "shoulder_core"
+		"SkullWeakpointHitbox", 0.44, Vector3(0.0, 2.28, 0.12), "weakpoint", "head"
 	)

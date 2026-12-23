@@ -127,20 +127,68 @@ func spawn_target(
 		label_txt = "GLITCH!"
 
 	var node := Node3D.new()
-	node.name = "ColorTarget_%d" % tid
+	node.name = "SlimeTarget_%d" % tid
 	node.position = world_pos
 
-	var mesh_inst := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(1.15, 1.15, 1.15)
-	mesh_inst.mesh = box
-	mesh_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mesh_inst.material_override = BlitzHitHelper.make_neon_material(col, 1.75)
-	node.add_child(mesh_inst)
+	var slime_pivot := Node3D.new()
+	slime_pivot.name = "SlimePivot"
+	node.add_child(slime_pivot)
+
+	var gel_mesh := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.68
+	sphere.height = 1.08
+	sphere.radial_segments = 12
+	sphere.rings = 6
+	gel_mesh.mesh = sphere
+	gel_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var gel_mat := BlitzHitHelper.make_neon_material(col, 1.55)
+	gel_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	gel_mat.albedo_color = Color(col.r, col.g, col.b, 0.8)
+	gel_mesh.material_override = gel_mat
+	slime_pivot.add_child(gel_mesh)
+
+	var core_mesh := MeshInstance3D.new()
+	var core_s := SphereMesh.new()
+	core_s.radius = 0.28
+	core_s.height = 0.52
+	core_s.radial_segments = 8
+	core_s.rings = 4
+	core_mesh.mesh = core_s
+	core_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	core_mesh.material_override = BlitzHitHelper.make_neon_material(col.lightened(0.45), 2.1)
+	slime_pivot.add_child(core_mesh)
+
+	var eye_mat := StandardMaterial3D.new()
+	eye_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	eye_mat.albedo_color = Color.WHITE
+	var pupil_mat := StandardMaterial3D.new()
+	pupil_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pupil_mat.albedo_color = Color(0.05, 0.05, 0.1, 1.0)
+	for side: float in [-1.0, 1.0]:
+		var eye := MeshInstance3D.new()
+		var esph := SphereMesh.new()
+		esph.radius = 0.13
+		esph.height = 0.26
+		eye.mesh = esph
+		eye.position = Vector3(side * 0.22, 0.14, 0.54)
+		eye.material_override = eye_mat
+		eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		slime_pivot.add_child(eye)
+
+		var pupil := MeshInstance3D.new()
+		var psph := SphereMesh.new()
+		psph.radius = 0.07
+		psph.height = 0.14
+		pupil.mesh = psph
+		pupil.position = Vector3(side * 0.22, 0.14, 0.64)
+		pupil.material_override = pupil_mat
+		pupil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		slime_pivot.add_child(pupil)
 
 	var lbl := Label3D.new()
 	lbl.text = label_txt
-	lbl.position = Vector3(0.0, 0.95, 0.0)
+	lbl.position = Vector3(0.0, 0.98, 0.0)
 	lbl.font_size = 44
 	lbl.modulate = col
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -161,7 +209,7 @@ func spawn_target(
 		"screen_radius_px": 42.0,
 		"ttl": ttl_s,
 		"node": node,
-		"mesh": mesh_inst,
+		"mesh": slime_pivot,
 	})
 	return tid
 
@@ -285,17 +333,20 @@ func _update_targets(dt: float) -> void:
 		if float(tgt["ttl"]) <= 0.0:
 			_remove_target_at(i)
 			continue
-		var phase: float = float(tgt["phase"]) + _elapsed_s * 2.4
+		var phase: float = float(tgt["phase"]) + _elapsed_s * 3.8
+		var hop_s: float = absf(sin(phase))
 		var pos: Vector3 = tgt["pos"]
-		pos.y = float(tgt["base_y"]) + sin(phase) * 0.25
+		pos.y = float(tgt["base_y"]) + hop_s * 0.52
 		tgt["pos"] = pos
 		var node: Node3D = tgt.get("node") as Node3D
 		if node != null and is_instance_valid(node):
 			node.position = pos
-		var mesh: MeshInstance3D = tgt.get("mesh") as MeshInstance3D
-		if mesh != null and is_instance_valid(mesh):
-			mesh.rotation.y += dt * 1.8
-			mesh.rotation.x += dt * 0.9
+		var pivot: Node3D = tgt.get("mesh") as Node3D
+		if pivot != null and is_instance_valid(pivot):
+			var sy: float = lerpf(0.76, 1.2, hop_s)
+			var sxz: float = lerpf(1.18, 0.88, hop_s)
+			pivot.scale = Vector3(sxz, sy, sxz)
+			pivot.rotation.y = sin(phase * 0.5) * 0.25
 
 
 func _apply_target_hit(shooter_id: String, tgt: Dictionary) -> Dictionary:

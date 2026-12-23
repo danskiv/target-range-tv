@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""Deterministic arcade audio asset generator for PULSE STRIKE v3.0.
+"""Deterministic fantasy audio asset generator for MONSTER BASTION v4.0.
 
-Synthesizes punchy arcade SFX, phase-locked 120 BPM cyber-synthwave music
-stems, and radio-filtered cyber-tactical announcer callout cues into
-`tv-godot/assets/audio/*.ogg` using Python stdlib + `ffmpeg`.
+Synthesizes fantasy weapons & monster SFX, phase-locked 120 BPM
+orchestral-fantasy battle stems, and hall-reverberant heroic horn/chime
+announcer cues into `tv-godot/assets/audio/*.ogg` using Python stdlib + `ffmpeg`.
 """
 
 from __future__ import annotations
 
 import math
-import os
 import random
 import shutil
 import struct
@@ -105,26 +104,29 @@ def encode_ogg(wav_path: Path, ogg_path: Path, af_filter: str | None = None, qua
 
 
 def synth_sfx_pistol(rng: random.Random) -> list[float]:
-    dur = 0.22
+    """Flintlock sharp crack: flint spark click + black-powder snap + wood thump."""
+    dur = 0.25
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
-    ph = 0.0
-    sub_ph = 0.0
+    ph_wood = 0.0
+    lp = 0.0
     for i in range(n):
         t = i / SAMPLE_RATE
-        freq = 160.0 + 1350.0 * math.exp(-t * 48.0)
-        ph += freq / SAMPLE_RATE
-        sub_ph += (110.0 * math.exp(-t * 16.0) + 55.0) / SAMPLE_RATE
-        click = (rng.uniform(-1.0, 1.0)) * math.exp(-t * 180.0)
-        body = math.sin(2.0 * math.pi * ph) + 0.45 * saw(ph)
-        sub = math.sin(2.0 * math.pi * sub_ph) * math.exp(-t * 20.0)
-        env = env_ad(t, 0.002, 0.21)
-        out[i] = soft_clip((body * 0.65 + sub * 0.5 + click * 0.7) * env, 1.8) * 0.85
+        flint = rng.uniform(-1.0, 1.0) * math.exp(-t * 260.0)
+        crack_noise = rng.uniform(-1.0, 1.0)
+        lp += (0.45 * math.exp(-t * 14.0) + 0.05) * (crack_noise - lp)
+        powder = lp * math.exp(-t * 24.0)
+        wood_f = 135.0 + 420.0 * math.exp(-t * 42.0)
+        ph_wood += wood_f / SAMPLE_RATE
+        wood = math.sin(2.0 * math.pi * ph_wood) * math.exp(-t * 28.0)
+        env = env_ad(t, 0.001, 0.24)
+        out[i] = soft_clip((flint * 0.9 + powder * 1.45 + wood * 0.65) * env, 2.1) * 0.86
     return out
 
 
 def synth_sfx_shotgun(rng: random.Random) -> list[float]:
-    dur = 0.42
+    """Blunderbuss deep cannon boom: heavy barrel sub + roaring powder blast."""
+    dur = 0.48
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
     lp = 0.0
@@ -132,291 +134,300 @@ def synth_sfx_shotgun(rng: random.Random) -> list[float]:
     for i in range(n):
         t = i / SAMPLE_RATE
         noise = rng.uniform(-1.0, 1.0)
-        cutoff = 0.35 * math.exp(-t * 7.0) + 0.04
+        cutoff = 0.28 * math.exp(-t * 5.5) + 0.03
         lp += cutoff * (noise - lp)
-        sub_freq = 48.0 + 180.0 * math.exp(-t * 26.0)
-        sub_ph += sub_freq / SAMPLE_RATE
-        boom = math.sin(2.0 * math.pi * sub_ph) * math.exp(-t * 9.0)
-        crack = noise * math.exp(-t * 55.0)
-        env = env_ad(t, 0.002, 0.40)
-        out[i] = soft_clip((lp * 1.4 + boom * 0.9 + crack * 0.8) * env, 2.2) * 0.88
+        sub_f = 42.0 + 165.0 * math.exp(-t * 22.0)
+        sub_ph += sub_f / SAMPLE_RATE
+        cannon = math.sin(2.0 * math.pi * sub_ph) * math.exp(-t * 7.5)
+        scatter = noise * math.exp(-t * 42.0)
+        env = env_ad(t, 0.002, 0.46)
+        out[i] = soft_clip((lp * 1.55 + cannon * 1.05 + scatter * 0.85) * env, 2.3) * 0.88
     return out
 
 
 def synth_sfx_smg(rng: random.Random) -> list[float]:
-    dur = 0.13
+    """Crossbow crisp twang: taut bowstring snap + wooden rail thwack + bolt hiss."""
+    dur = 0.16
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
-    ph = 0.0
+    ph_str = 0.0
     for i in range(n):
         t = i / SAMPLE_RATE
-        freq = 210.0 + 1600.0 * math.exp(-t * 68.0)
-        ph += freq / SAMPLE_RATE
-        snap = rng.uniform(-1.0, 1.0) * math.exp(-t * 110.0)
-        tone = (0.6 * square(ph, 0.35) + 0.6 * math.sin(2.0 * math.pi * ph)) * env_ad(t, 0.001, 0.12)
-        out[i] = soft_clip((tone + snap * 0.75), 1.9) * 0.82
+        str_f = 260.0 + 380.0 * math.exp(-t * 36.0)
+        ph_str += str_f / SAMPLE_RATE
+        twang = (0.65 * tri(ph_str) + 0.35 * math.sin(2.0 * math.pi * ph_str * 2.0)) * math.exp(-t * 26.0)
+        latch = rng.uniform(-1.0, 1.0) * math.exp(-t * 160.0)
+        wood_thwack = math.sin(2.0 * math.pi * 195.0 * t) * math.exp(-t * 48.0)
+        whoosh = rng.uniform(-1.0, 1.0) * env_ad(t, 0.015, 0.09) * 0.28
+        out[i] = soft_clip((twang * 0.85 + latch * 0.7 + wood_thwack * 0.55 + whoosh), 1.7) * 0.84
     return out
 
 
 def synth_sfx_rail(rng: random.Random) -> list[float]:
-    dur = 0.68
+    """Arcane Ballista resonant beam: heavy torsion snap + arcane chord + deep boom."""
+    dur = 0.72
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
-    ph1 = 0.0
-    ph2 = 0.0
-    sub_ph = 0.0
+    ph_sub = 0.0
     for i in range(n):
         t = i / SAMPLE_RATE
-        f1 = 180.0 + 2800.0 * math.exp(-t * 28.0)
-        f2 = 340.0 + 950.0 * math.exp(-t * 9.0)
-        ph1 += f1 / SAMPLE_RATE
-        ph2 += f2 / SAMPLE_RATE
-        sub_ph += (52.0 + 240.0 * math.exp(-t * 18.0)) / SAMPLE_RATE
-        zap = (saw(ph1) + 0.5 * square(ph2, 0.25)) * math.exp(-t * 7.5)
-        ring = math.sin(2.0 * math.pi * ph2 * 1.5) * math.exp(-t * 4.5) * 0.45
-        sub = math.sin(2.0 * math.pi * sub_ph) * math.exp(-t * 6.5)
-        crack = rng.uniform(-1.0, 1.0) * math.exp(-t * 42.0) * 0.7
-        env = env_ad(t, 0.002, 0.66)
-        out[i] = soft_clip((zap * 0.7 + ring + sub * 0.8 + crack) * env, 2.0) * 0.88
+        sub_f = 55.0 + 210.0 * math.exp(-t * 18.0)
+        ph_sub += sub_f / SAMPLE_RATE
+        sub = math.sin(2.0 * math.pi * ph_sub) * math.exp(-t * 6.0)
+        # Arcane resonant chord (D4, A4, D5, F#5 shimmer)
+        chord = (
+            0.50 * math.sin(2.0 * math.pi * 293.66 * t)
+            + 0.40 * math.sin(2.0 * math.pi * 440.00 * t)
+            + 0.35 * tri(587.33 * t)
+            + 0.25 * math.sin(2.0 * math.pi * 739.99 * t)
+        ) * math.exp(-t * 4.8)
+        snap = rng.uniform(-1.0, 1.0) * math.exp(-t * 45.0) * 0.75
+        env = env_ad(t, 0.002, 0.70)
+        out[i] = soft_clip((sub * 0.9 + chord * 0.75 + snap) * env, 1.9) * 0.88
     return out
 
 
 def synth_sfx_hit(rng: random.Random) -> list[float]:
-    dur = 0.11
+    """Bone crunch hit: dry double-crack + dull impact thud."""
+    dur = 0.14
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
-    ph = 0.0
     for i in range(n):
         t = i / SAMPLE_RATE
-        freq = 1250.0 - 450.0 * (t / dur)
-        ph += freq / SAMPLE_RATE
-        tick = rng.uniform(-1.0, 1.0) * math.exp(-t * 200.0) * 0.45
-        tone = math.sin(2.0 * math.pi * ph) * env_ad(t, 0.001, 0.10)
-        out[i] = soft_clip(tone * 0.85 + tick, 1.4) * 0.82
+        crunch1 = rng.uniform(-1.0, 1.0) * math.exp(-t * 95.0)
+        crunch2 = rng.uniform(-1.0, 1.0) * math.exp(-max(0.0, t - 0.025) * 110.0) if t >= 0.025 else 0.0
+        thud = math.sin(2.0 * math.pi * (160.0 - 70.0 * t / dur) * t) * math.exp(-t * 32.0)
+        out[i] = soft_clip((crunch1 * 0.75 + crunch2 * 0.65 + thud * 0.7) * env_ad(t, 0.001, 0.13), 1.9) * 0.84
     return out
 
 
 def synth_sfx_crit(_rng: random.Random) -> list[float]:
-    dur = 0.26
+    """Critical enchanted strike: crystalline fifth chime (A5 -> E6 -> A6)."""
+    dur = 0.28
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
     for i in range(n):
         t = i / SAMPLE_RATE
-        f1 = 1567.98  # G6
-        f2 = 2093.00 if t > 0.045 else 1567.98  # C7
-        s1 = math.sin(2.0 * math.pi * f1 * t) * math.exp(-t * 14.0)
-        s2 = math.sin(2.0 * math.pi * f2 * t) * math.exp(-max(0.0, t - 0.045) * 11.0)
-        shimmer = tri(f2 * 1.5 * t) * math.exp(-t * 18.0) * 0.3
-        out[i] = soft_clip((s1 * 0.6 + s2 * 0.75 + shimmer) * env_ad(t, 0.002, 0.25), 1.4) * 0.85
+        s1 = math.sin(2.0 * math.pi * 880.0 * t) * math.exp(-t * 14.0)
+        s2 = math.sin(2.0 * math.pi * 1318.51 * t) * math.exp(-max(0.0, t - 0.03) * 11.0)
+        s3 = tri(1760.0 * t) * math.exp(-max(0.0, t - 0.055) * 10.0) * 0.55
+        out[i] = soft_clip((s1 * 0.55 + s2 * 0.65 + s3) * env_ad(t, 0.002, 0.27), 1.35) * 0.85
     return out
 
 
 def synth_sfx_shield_block(rng: random.Random) -> list[float]:
-    dur = 0.28
+    """Iron/stone shield parry clang: metallic bell partials + stone scrape."""
+    dur = 0.30
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
-    ph = 0.0
     for i in range(n):
         t = i / SAMPLE_RATE
-        freq = 540.0 + 320.0 * math.exp(-t * 25.0)
-        ph += freq / SAMPLE_RATE
-        fm = math.sin(2.0 * math.pi * ph + 2.2 * math.sin(2.0 * math.pi * (freq * 1.41) * t))
-        buzz = square(110.0 * t, 0.5) * math.exp(-t * 16.0) * 0.3
-        noise = rng.uniform(-1.0, 1.0) * math.exp(-t * 80.0) * 0.4
-        out[i] = soft_clip((fm * 0.75 + buzz + noise) * env_ad(t, 0.002, 0.27), 1.6) * 0.82
+        clang = (
+            0.55 * math.sin(2.0 * math.pi * 620.0 * t)
+            + 0.45 * math.sin(2.0 * math.pi * 987.0 * t)
+            + 0.30 * math.sin(2.0 * math.pi * 1540.0 * t)
+        ) * math.exp(-t * 11.0)
+        spark = rng.uniform(-1.0, 1.0) * math.exp(-t * 95.0) * 0.55
+        out[i] = soft_clip((clang + spark) * env_ad(t, 0.001, 0.29), 1.65) * 0.84
     return out
 
 
 def synth_sfx_emp_blast(rng: random.Random) -> list[float]:
-    dur = 0.75
+    """Fire keg explosion: deep oak barrel boom + crackling fire & debris."""
+    dur = 0.82
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
     ph_sub = 0.0
-    ph_z = 0.0
+    lp = 0.0
     for i in range(n):
         t = i / SAMPLE_RATE
-        sub_f = 38.0 + 260.0 * math.exp(-t * 10.0)
-        z_f = 180.0 + 1800.0 * math.exp(-t * 7.0) + 120.0 * math.sin(2.0 * math.pi * 24.0 * t)
+        sub_f = 36.0 + 230.0 * math.exp(-t * 11.0)
         ph_sub += sub_f / SAMPLE_RATE
-        ph_z += z_f / SAMPLE_RATE
-        sub = math.sin(2.0 * math.pi * ph_sub) * math.exp(-t * 4.5)
-        zap = (saw(ph_z) * 0.5 + math.sin(2.0 * math.pi * ph_z) * 0.5) * math.exp(-t * 5.5)
-        crackle = rng.uniform(-1.0, 1.0) * math.exp(-t * 9.0) * (1.0 if (i % 19) < 5 else 0.2)
-        env = env_ad(t, 0.004, 0.73)
-        out[i] = soft_clip((sub * 0.85 + zap * 0.65 + crackle * 0.5) * env, 1.9) * 0.88
+        boom = math.sin(2.0 * math.pi * ph_sub) * math.exp(-t * 4.2)
+        noise = rng.uniform(-1.0, 1.0)
+        lp += (0.25 * math.exp(-t * 3.8) + 0.025) * (noise - lp)
+        crackle = noise * math.exp(-t * 6.5) * (0.95 if (i % 37) < 4 else 0.12)
+        env = env_ad(t, 0.004, 0.80)
+        out[i] = soft_clip((boom * 0.95 + lp * 1.45 + crackle * 0.45) * env, 2.0) * 0.88
     return out
 
 
-def synth_sfx_reload(_rng: random.Random) -> list[float]:
-    dur = 0.46
+def synth_sfx_reload(rng: random.Random) -> list[float]:
+    """Flintlock/crossbow mechanical crank & powder ram."""
+    dur = 0.48
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
     for i in range(n):
         t = i / SAMPLE_RATE
         s = 0.0
-        # Click 1: mag out at 0.0s
         if t < 0.09:
-            s += square(420.0 * t, 0.3) * math.exp(-t * 65.0) * 0.6
-        # Click 2: mag lock at 0.16s
+            s += (tri(380.0 * t) + 0.4 * rng.uniform(-1.0, 1.0)) * math.exp(-t * 70.0) * 0.65
         if 0.16 <= t < 0.28:
             dt = t - 0.16
-            s += (math.sin(2.0 * math.pi * 680.0 * dt) + 0.5 * square(920.0 * dt)) * math.exp(-dt * 45.0) * 0.7
-        # Charge slide at 0.26..0.45s
-        if t >= 0.26:
-            dt = t - 0.26
-            freq = 440.0 + 720.0 * (dt / 0.20)
-            s += math.sin(2.0 * math.pi * freq * dt) * env_ad(dt, 0.01, 0.18) * 0.65
-        out[i] = soft_clip(s, 1.3) * 0.82
+            s += (math.sin(2.0 * math.pi * 560.0 * dt) + 0.35 * rng.uniform(-1.0, 1.0)) * math.exp(-dt * 55.0) * 0.75
+        if t >= 0.28:
+            dt = t - 0.28
+            s += (math.sin(2.0 * math.pi * 780.0 * dt) + 0.4 * tri(1170.0 * dt)) * math.exp(-dt * 38.0) * 0.75
+        out[i] = soft_clip(s, 1.35) * 0.82
     return out
 
 
 def synth_sfx_empty(_rng: random.Random) -> list[float]:
-    dur = 0.12
+    """Dry flintlock click."""
+    dur = 0.11
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
     for i in range(n):
         t = i / SAMPLE_RATE
-        s = (square(950.0 * t, 0.25) + 0.5 * math.sin(2.0 * math.pi * 1900.0 * t)) * math.exp(-t * 90.0)
-        out[i] = soft_clip(s, 1.5) * 0.75
+        s = (tri(1100.0 * t) + 0.4 * math.sin(2.0 * math.pi * 2200.0 * t)) * math.exp(-t * 95.0)
+        out[i] = soft_clip(s, 1.4) * 0.75
     return out
 
 
 def synth_sfx_lockon(_rng: random.Random) -> list[float]:
-    dur = 0.36
+    """Frost crystal shatter / arcane ward chime."""
+    dur = 0.34
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
     for i in range(n):
         t = i / SAMPLE_RATE
         s = 0.0
-        if t < 0.12:
-            s = math.sin(2.0 * math.pi * 980.0 * t) * env_adsr(t, 0.12, 0.005, 0.03, 0.7, 0.03)
-        elif 0.16 <= t < 0.34:
-            dt = t - 0.16
-            s = math.sin(2.0 * math.pi * 1320.0 * dt) * env_adsr(dt, 0.18, 0.005, 0.04, 0.75, 0.05)
-        out[i] = soft_clip(s * 0.8, 1.3) * 0.8
+        if t < 0.14:
+            s += math.sin(2.0 * math.pi * 1174.66 * t) * env_ad(t, 0.004, 0.13)
+        if t >= 0.12:
+            dt = t - 0.12
+            s += (math.sin(2.0 * math.pi * 1760.0 * dt) + 0.35 * tri(2637.0 * dt)) * env_ad(dt, 0.004, 0.21)
+        out[i] = soft_clip(s * 0.75, 1.25) * 0.80
     return out
 
 
 def synth_sfx_damage(rng: random.Random) -> list[float]:
-    dur = 0.38
+    """Castle gate heavy slam impact."""
+    dur = 0.42
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
     ph = 0.0
     for i in range(n):
         t = i / SAMPLE_RATE
-        ph += (115.0 - 65.0 * (t / dur)) / SAMPLE_RATE
-        thud = math.sin(2.0 * math.pi * ph) * math.exp(-t * 10.0)
-        buzz = saw(145.0 * t) * math.exp(-t * 8.0) * 0.45
-        noise = rng.uniform(-1.0, 1.0) * math.exp(-t * 24.0) * 0.5
-        out[i] = soft_clip((thud * 0.85 + buzz + noise) * env_ad(t, 0.003, 0.36), 2.0) * 0.86
+        ph += (95.0 - 50.0 * (t / dur)) / SAMPLE_RATE
+        thud = math.sin(2.0 * math.pi * ph) * math.exp(-t * 8.5)
+        timber = math.sin(2.0 * math.pi * 145.0 * t) * math.exp(-t * 14.0) * 0.45
+        splinter = rng.uniform(-1.0, 1.0) * math.exp(-t * 28.0) * 0.55
+        out[i] = soft_clip((thud * 0.95 + timber + splinter) * env_ad(t, 0.003, 0.40), 2.0) * 0.86
     return out
 
 
 def synth_sfx_countdown(_rng: random.Random) -> list[float]:
-    dur = 0.28
+    """Forge anvil / war-bell countdown strike."""
+    dur = 0.30
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
     for i in range(n):
         t = i / SAMPLE_RATE
-        tone = 0.7 * math.sin(2.0 * math.pi * 880.0 * t) + 0.3 * tri(1760.0 * t)
-        out[i] = soft_clip(tone * env_ad(t, 0.004, 0.26), 1.2) * 0.8
+        bell = 0.65 * math.sin(2.0 * math.pi * 587.33 * t) + 0.35 * tri(1174.66 * t)
+        out[i] = soft_clip(bell * env_ad(t, 0.003, 0.28), 1.25) * 0.80
     return out
 
 
 def synth_sfx_go(_rng: random.Random) -> list[float]:
-    dur = 0.48
+    """Heroic war-horn fanfare (D major triad)."""
+    dur = 0.55
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
-    freqs = (523.25, 659.25, 783.99, 1046.50)
+    freqs = (293.66, 369.99, 440.00, 587.33)
     for i in range(n):
         t = i / SAMPLE_RATE
-        s = sum(math.sin(2.0 * math.pi * f * t) for f in freqs) * 0.26
-        s += 0.25 * saw(523.25 * t) * math.exp(-t * 6.0)
-        out[i] = soft_clip(s * env_ad(t, 0.004, 0.46), 1.4) * 0.85
+        horn = sum((0.65 * saw(f * t) + 0.35 * math.sin(2.0 * math.pi * f * t)) for f in freqs) * 0.24
+        out[i] = soft_clip(horn * env_adsr(t, dur, 0.025, 0.08, 0.72, 0.18), 1.4) * 0.85
     return out
 
 
 def synth_sfx_overdrive(_rng: random.Random) -> list[float]:
-    dur = 0.85
+    """Time Freeze arcane spell cast: crystalline chime swell + deep sub pulse."""
+    dur = 0.88
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
     ph_down = 0.0
-    ph_up = 0.0
     for i in range(n):
         t = i / SAMPLE_RATE
-        f_down = 480.0 * math.exp(-t * 3.2) + 45.0
-        f_up = 220.0 + 880.0 * (t / dur)
+        f_down = 360.0 * math.exp(-t * 3.5) + 42.0
         ph_down += f_down / SAMPLE_RATE
-        ph_up += f_up / SAMPLE_RATE
-        sub = math.sin(2.0 * math.pi * ph_down) * 0.7
-        swell = (saw(ph_up) + math.sin(2.0 * math.pi * ph_up * 1.5)) * 0.4
-        env = env_adsr(t, dur, 0.02, 0.2, 0.65, 0.35)
-        out[i] = soft_clip((sub + swell) * env, 1.7) * 0.86
+        sub = math.sin(2.0 * math.pi * ph_down) * 0.75
+        chime = (
+            0.5 * math.sin(2.0 * math.pi * (880.0 - 220.0 * t) * t)
+            + 0.4 * math.sin(2.0 * math.pi * (1318.5 - 300.0 * t) * t)
+            + 0.25 * tri(1760.0 * t)
+        ) * 0.55
+        env = env_adsr(t, dur, 0.015, 0.18, 0.68, 0.36)
+        out[i] = soft_clip((sub + chime) * env, 1.6) * 0.86
     return out
 
 
 def synth_sfx_ui_hover(_rng: random.Random) -> list[float]:
+    """Soft oak/parchment tick."""
     dur = 0.07
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
     for i in range(n):
         t = i / SAMPLE_RATE
-        s = math.sin(2.0 * math.pi * (1100.0 + 300.0 * t / dur) * t) * env_ad(t, 0.002, 0.065)
-        out[i] = s * 0.55
+        s = math.sin(2.0 * math.pi * (740.0 + 220.0 * t / dur) * t) * env_ad(t, 0.002, 0.065)
+        out[i] = s * 0.52
     return out
 
 
 def synth_sfx_ui_select(_rng: random.Random) -> list[float]:
-    dur = 0.18
+    """Crisp guild crest chime."""
+    dur = 0.20
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
     for i in range(n):
         t = i / SAMPLE_RATE
-        f = 880.0 if t < 0.06 else 1318.5
-        s = (0.7 * math.sin(2.0 * math.pi * f * t) + 0.3 * tri(f * 2.0 * t)) * env_ad(t, 0.002, 0.17)
-        out[i] = soft_clip(s, 1.2) * 0.75
+        f = 587.33 if t < 0.065 else 880.00
+        s = (0.7 * math.sin(2.0 * math.pi * f * t) + 0.3 * tri(f * 2.0 * t)) * env_ad(t, 0.002, 0.19)
+        out[i] = soft_clip(s, 1.2) * 0.76
     return out
 
 
 def synth_sfx_decoy_penalty(_rng: random.Random) -> list[float]:
+    """Low dissonant goblin horn jeer."""
     dur = 0.40
     n = int(dur * SAMPLE_RATE)
     out = [0.0] * n
     for i in range(n):
         t = i / SAMPLE_RATE
-        f1 = 220.0 if t < 0.18 else 155.0
-        f2 = 233.0 if t < 0.18 else 165.0
-        s = (saw(f1 * t) + square(f2 * t, 0.4)) * 0.45 * env_adsr(t, dur, 0.005, 0.05, 0.75, 0.08)
-        out[i] = soft_clip(s, 1.5) * 0.80
+        f1 = 196.0 if t < 0.18 else 146.83
+        f2 = 207.65 if t < 0.18 else 155.56
+        s = (saw(f1 * t) + tri(f2 * t)) * 0.45 * env_adsr(t, dur, 0.008, 0.06, 0.75, 0.09)
+        out[i] = soft_clip(s, 1.45) * 0.80
     return out
 
 
 def synth_music_stems(rng: random.Random) -> tuple[list[float], list[float], list[float], list[float]]:
-    """Synthesize phase-locked 16.0s (120 BPM, 8 bars) base & combat stereo stems."""
-    dur = 16.0  # 32 beats at 120 BPM -> 0.5s/beat, 0.125s per 16th note
+    """Synthesize phase-locked 16.0s (120 BPM, 8 bars) orchestral-fantasy stems in D minor."""
+    dur = 16.0
     n = int(dur * SAMPLE_RATE)
     base_l = [0.0] * n
     base_r = [0.0] * n
     comb_l = [0.0] * n
     comb_r = [0.0] * n
 
-    # Minor cyber-synthwave chord progression (2 bars each: Cm, Ab, Fm, G)
-    bass_roots = [36, 36, 32, 32, 29, 29, 31, 31]  # MIDI notes
-    arp_chords = [
-        (60, 63, 67, 72),  # Cm
-        (60, 63, 67, 70),  # Cm7
-        (56, 60, 63, 68),  # Ab
-        (56, 60, 63, 67),  # Abmaj7
-        (53, 56, 60, 65),  # Fm
-        (53, 56, 60, 63),  # Fm7
-        (55, 59, 62, 67),  # G
-        (55, 59, 62, 65),  # G7
+    # Heroic D minor progression (2 bars each: Dm, Bb, Gm, A7)
+    bass_roots = [38, 38, 34, 34, 31, 31, 33, 33]
+    lute_chords = [
+        (62, 65, 69, 74),  # Dm
+        (62, 65, 69, 72),  # Dm7
+        (58, 62, 65, 70),  # Bb
+        (58, 62, 65, 69),  # Bbmaj7
+        (55, 58, 62, 67),  # Gm
+        (55, 58, 62, 65),  # Gm7
+        (57, 61, 64, 69),  # A
+        (57, 61, 64, 67),  # A7
     ]
-    step_dur = 0.125  # 16th note
+    step_dur = 0.125
     total_steps = 128
 
-    bass_lp = 0.0
-    arp_lp = 0.0
+    cello_lp = 0.0
+    brass_lp = 0.0
 
     for i in range(n):
         t = i / SAMPLE_RATE
@@ -425,63 +436,65 @@ def synth_music_stems(rng: random.Random) -> tuple[list[float], list[float], lis
         step_in_bar = step_idx % 16
         step_t = t - step_idx * step_dur
 
-        # Driving 16th-note octave synthwave bassline (always in base stem)
+        # Driving war-cello / contrabass ostinato
         root_midi = bass_roots[bar_idx]
-        bass_midi = root_midi + (12 if (step_in_bar % 4 == 2) else 0)
+        bass_midi = root_midi + (7 if (step_in_bar % 4 == 2) else 0)
         bass_hz = midi_to_hz(bass_midi)
-        bass_raw = 0.65 * saw(bass_hz * t) + 0.35 * square(bass_hz * 0.5 * t, 0.5)
-        bass_env = env_ad(step_t, 0.004, 0.115)
-        # Filter sweep over 4 bars
-        cutoff = 0.14 + 0.10 * math.sin(2.0 * math.pi * (t / 8.0))
-        bass_lp += cutoff * (bass_raw * bass_env - bass_lp)
+        cello_raw = 0.65 * saw(bass_hz * t) + 0.35 * tri(bass_hz * 0.5 * t)
+        cello_env = env_ad(step_t, 0.008, 0.115)
+        cello_lp += 0.18 * (cello_raw * cello_env - cello_lp)
 
-        # Warm cyber pad in base stem
-        chord = arp_chords[bar_idx]
+        # Plucked medieval lute/harp arpeggio + warm string pad in base stem
+        chord = lute_chords[bar_idx]
+        lute_note = chord[(step_in_bar * 3) % 4]
+        lute_hz = midi_to_hz(lute_note)
+        lute = (0.7 * tri(lute_hz * t) + 0.3 * math.sin(2.0 * math.pi * lute_hz * 2.0 * t)) * env_ad(step_t, 0.003, 0.11)
+
         pad = 0.0
         for c_idx, n_midi in enumerate(chord[:3]):
-            hz = midi_to_hz(n_midi)
-            pad += math.sin(2.0 * math.pi * hz * t + 0.3 * c_idx)
-        pad *= 0.08 * (0.85 + 0.15 * math.sin(2.0 * math.pi * 0.25 * t))
+            hz = midi_to_hz(n_midi - 12)
+            pad += math.sin(2.0 * math.pi * hz * t + 0.25 * c_idx)
+        pad *= 0.09 * (0.85 + 0.15 * math.sin(2.0 * math.pi * 0.25 * t))
 
-        b_sample = soft_clip(bass_lp * 0.95 + pad, 1.2) * 0.65
-        base_l[i] = b_sample + 0.05 * math.sin(2.0 * math.pi * midi_to_hz(chord[1]) * t)
-        base_r[i] = b_sample - 0.05 * math.sin(2.0 * math.pi * midi_to_hz(chord[2]) * t)
+        b_sample = soft_clip(cello_lp * 0.85 + lute * 0.22 + pad, 1.2) * 0.65
+        base_l[i] = b_sample + 0.05 * lute
+        base_r[i] = b_sample - 0.05 * lute
 
-        # Combat stem: 16th-note stereo arpeggio + punchy kick + snare + hi-hat
-        arp_note = chord[(step_in_bar * 3 + (step_in_bar // 4)) % 4]
-        arp_hz = midi_to_hz(arp_note + 12)
-        arp_raw = 0.6 * saw(arp_hz * t) + 0.4 * square(arp_hz * t, 0.3)
-        arp_env = env_ad(step_t, 0.003, 0.11)
-        arp_lp += 0.28 * (arp_raw * arp_env - arp_lp)
-        pan = 0.5 + 0.35 * math.sin(2.0 * math.pi * 0.5 * t)
+        # Combat stem: heroic brass ostinato + war drums (taiko/timpani + marching snare + tambourine)
+        brass_note = chord[(step_in_bar // 2) % 4] + 12
+        brass_hz = midi_to_hz(brass_note)
+        brass_raw = 0.65 * saw(brass_hz * t) + 0.35 * saw(brass_hz * 1.004 * t)
+        brass_env = env_ad(step_t, 0.006, 0.115)
+        brass_lp += 0.24 * (brass_raw * brass_env - brass_lp)
+        pan = 0.5 + 0.3 * math.sin(2.0 * math.pi * 0.5 * t)
 
-        # Kick on beats (step % 4 == 0)
+        # Taiko/Timpani on beats
         beat_t = t % 0.5
-        kick_f = 46.0 + 115.0 * math.exp(-beat_t * 36.0)
-        kick = math.sin(2.0 * math.pi * kick_f * beat_t) * math.exp(-beat_t * 14.0) * 0.55
+        taiko_f = 52.0 + 95.0 * math.exp(-beat_t * 28.0)
+        taiko = math.sin(2.0 * math.pi * taiko_f * beat_t) * math.exp(-beat_t * 11.0) * 0.62
 
-        # Snare on beats 2 & 4 (step % 8 == 4)
+        # Marching snare on beats 2 & 4
         snare_cycle_t = (t - 0.5) % 1.0 if t >= 0.5 else 1.0
-        snare = rng.uniform(-1.0, 1.0) * math.exp(-snare_cycle_t * 22.0) * 0.28
+        snare = rng.uniform(-1.0, 1.0) * math.exp(-snare_cycle_t * 24.0) * 0.28
 
-        # Off-beat closed hat
-        hat = 0.0
+        # Tambourine / shaker on off-beats
+        shaker = 0.0
         if step_in_bar % 2 == 1:
-            hat = rng.uniform(-1.0, 1.0) * math.exp(-step_t * 70.0) * 0.16
+            shaker = rng.uniform(-1.0, 1.0) * math.exp(-step_t * 65.0) * 0.14
 
-        comb_l[i] = soft_clip(arp_lp * (1.0 - pan * 0.6) + kick + snare + hat, 1.3) * 0.72
-        comb_r[i] = soft_clip(arp_lp * (0.4 + pan * 0.6) + kick + snare - hat * 0.8, 1.3) * 0.72
+        comb_l[i] = soft_clip(brass_lp * (0.95 - pan * 0.5) + taiko + snare + shaker, 1.3) * 0.72
+        comb_r[i] = soft_clip(brass_lp * (0.45 + pan * 0.5) + taiko + snare - shaker * 0.7, 1.3) * 0.72
 
     return base_l, base_r, comb_l, comb_r
 
 
 def synth_announcer_cue(notes_hz: list[tuple[float, float, float]]) -> list[float]:
-    """Synthesize a distinct multi-syllable cyber-tactical vocoder/chime cue."""
-    total_dur = sum(d for _, d, _ in notes_hz) + 0.12
+    """Synthesize a heroic brass/chime fantasy fanfare cue."""
+    total_dur = sum(d for _, d, _ in notes_hz) + 0.14
     n = int(total_dur * SAMPLE_RATE)
     out = [0.0] * n
     cursor = 0.0
-    for freq, dur, mod_hz in notes_hz:
+    for freq, dur, _mod_hz in notes_hz:
         start_i = int(cursor * SAMPLE_RATE)
         seg_n = int(dur * SAMPLE_RATE)
         for j in range(seg_n):
@@ -489,11 +502,10 @@ def synth_announcer_cue(notes_hz: list[tuple[float, float, float]]) -> list[floa
             if idx >= n:
                 break
             t = j / SAMPLE_RATE
-            env = env_adsr(t, dur, 0.008, 0.03, 0.75, 0.04)
-            carrier = 0.6 * saw(freq * t) + 0.4 * square(freq * 0.5 * t, 0.4)
-            formant = 0.55 + 0.45 * math.sin(2.0 * math.pi * mod_hz * t)
-            chime = math.sin(2.0 * math.pi * freq * 2.0 * t) * 0.35
-            out[idx] += soft_clip((carrier * formant + chime) * env, 1.5) * 0.78
+            env = env_adsr(t, dur, 0.014, 0.04, 0.78, 0.06)
+            brass = 0.55 * saw(freq * t) + 0.45 * tri(freq * t)
+            octave_chime = math.sin(2.0 * math.pi * freq * 2.0 * t) * 0.35
+            out[idx] += soft_clip((brass * 0.75 + octave_chime) * env, 1.35) * 0.78
         cursor += dur * 0.88
     return out
 
@@ -527,18 +539,18 @@ def main() -> None:
     }
 
     ann_specs: dict[str, list[tuple[float, float, float]]] = {
-        "ann_breach.ogg": [(523.25, 0.14, 18.0), (659.25, 0.14, 22.0), (783.99, 0.28, 12.0)],
-        "ann_headshot.ogg": [(783.99, 0.11, 28.0), (1046.50, 0.24, 16.0)],
-        "ann_crossfire.ogg": [(587.33, 0.12, 24.0), (783.99, 0.12, 24.0), (987.77, 0.26, 18.0)],
-        "ann_overdrive.ogg": [(440.0, 0.13, 14.0), (554.37, 0.13, 18.0), (659.25, 0.15, 22.0), (880.0, 0.34, 10.0)],
-        "ann_boss.ogg": [(220.0, 0.22, 8.0), (207.65, 0.22, 8.0), (196.0, 0.38, 6.0)],
-        "ann_victory.ogg": [(523.25, 0.14, 14.0), (659.25, 0.14, 14.0), (783.99, 0.16, 14.0), (1046.50, 0.42, 10.0)],
-        "ann_gameover.ogg": [(392.0, 0.20, 9.0), (349.23, 0.20, 9.0), (311.13, 0.22, 8.0), (261.63, 0.40, 6.0)],
-        "ann_draw.ogg": [(659.25, 0.09, 32.0), (987.77, 0.24, 24.0)],
-        "ann_false_start.ogg": [(293.66, 0.16, 20.0), (220.0, 0.26, 16.0)],
+        "ann_breach.ogg": [(293.66, 0.14, 12.0), (440.00, 0.14, 14.0), (587.33, 0.28, 10.0)],
+        "ann_headshot.ogg": [(587.33, 0.11, 18.0), (880.00, 0.24, 14.0)],
+        "ann_crossfire.ogg": [(440.00, 0.12, 16.0), (587.33, 0.12, 16.0), (739.99, 0.26, 12.0)],
+        "ann_overdrive.ogg": [(392.00, 0.13, 12.0), (493.88, 0.13, 14.0), (587.33, 0.15, 16.0), (783.99, 0.34, 10.0)],
+        "ann_boss.ogg": [(146.83, 0.24, 6.0), (138.59, 0.24, 6.0), (130.81, 0.40, 5.0)],
+        "ann_victory.ogg": [(293.66, 0.14, 10.0), (369.99, 0.14, 10.0), (440.00, 0.16, 10.0), (587.33, 0.44, 8.0)],
+        "ann_gameover.ogg": [(293.66, 0.20, 8.0), (261.63, 0.20, 8.0), (220.00, 0.22, 6.0), (196.00, 0.40, 5.0)],
+        "ann_draw.ogg": [(440.00, 0.10, 20.0), (659.25, 0.24, 16.0)],
+        "ann_false_start.ogg": [(220.00, 0.16, 14.0), (164.81, 0.26, 12.0)],
     }
 
-    radio_af = "highpass=f=320,lowpass=f=3400,aecho=0.8:0.5:45:0.25,compand=attacks=0.01:decays=0.1:points=-80/-80|-20/-12|0/-2"
+    hall_af = "highpass=f=120,lowpass=f=4800,aecho=0.8:0.5:65:0.30,compand=attacks=0.01:decays=0.12:points=-80/-80|-20/-12|0/-2"
 
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
@@ -553,7 +565,7 @@ def main() -> None:
             wav_p = tmp / f"{filename}.wav"
             ogg_p = OUT_DIR / filename
             write_wav_mono(wav_p, synth_announcer_cue(spec))
-            encode_ogg(wav_p, ogg_p, af_filter=radio_af, quality=4)
+            encode_ogg(wav_p, ogg_p, af_filter=hall_af, quality=4)
 
         base_l, base_r, comb_l, comb_r = synth_music_stems(rng)
         base_wav = tmp / "bgm_base.wav"
@@ -564,7 +576,7 @@ def main() -> None:
         encode_ogg(comb_wav, OUT_DIR / "bgm_combat.ogg", quality=4)
 
     generated = sorted(OUT_DIR.glob("*.ogg"))
-    print(f"Generated {len(generated)} audio files in {OUT_DIR}:")
+    print(f"Generated {len(generated)} fantasy audio files in {OUT_DIR}:")
     for p in generated:
         size = p.stat().st_size
         print(f"  {p.name}: {size} bytes")

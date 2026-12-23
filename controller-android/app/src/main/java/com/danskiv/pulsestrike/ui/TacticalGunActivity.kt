@@ -44,8 +44,8 @@ import java.util.UUID
 import kotlin.math.roundToInt
 
 /**
- * Stylized Neon Cyber Tactical Controller Activity (Portrait, Fullscreen, Keep-Screen-On).
- * Hosts Discovery/Connect view, Tactical Gun HUD view, and 5-Point Calibration overlay.
+ * Monster Bastion Fantasy Arcade Motion Controller Activity (Portrait, Fullscreen, Keep-Screen-On).
+ * Hosts Discovery/Connect view, Bastion HUD view, and 5-Point Calibration overlay.
  */
 class TacticalGunActivity : Activity(),
     SensorTracker.Listener,
@@ -63,7 +63,7 @@ class TacticalGunActivity : Activity(),
     // Persistent identity & preferences
     private var deviceId: String = ""
     private var reconnectToken: String? = null
-    private var accentColor: Int = Color.parseColor("#22D3EE")
+    private var accentColor: Int = Color.parseColor("#F59E0B")
 
     // Live session state
     private var isInHudView = false
@@ -351,7 +351,7 @@ class TacticalGunActivity : Activity(),
                     ammoProgressBar.max = message.maxAmmo.coerceAtLeast(1)
                     ammoProgressBar.progress = message.ammo.coerceIn(0, ammoProgressBar.max)
                     reloadingBadge.visibility = if (message.reloading) View.VISIBLE else View.GONE
-                    shieldText.text = "SHD ${message.shield}"
+                    shieldText.text = "GATE HP ${message.shield}"
                     scoreText.text = "SCR ${message.score}"
                     comboText.text = "x${message.combo}"
                     updateOverdriveUi(message.overdrivePct)
@@ -694,7 +694,7 @@ class TacticalGunActivity : Activity(),
         // Global error banner sits above HUD & Calibration overlay and holds >= 2.5s.
         globalErrorBanner = TextView(this).apply {
             visibility = View.GONE
-            setBackgroundColor(Color.parseColor("#DC2626"))
+            setBackgroundColor(COLOR_DANGER)
             setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
             textSize = 14f
@@ -725,14 +725,14 @@ class TacticalGunActivity : Activity(),
         }
 
         val title = TextView(this).apply {
-            text = "PULSE STRIKE // v3.0"
+            text = "MONSTER BASTION"
             setTextColor(accentColor)
             textSize = 24f
             typeface = Typeface.MONOSPACE
             setTypeface(typeface, Typeface.BOLD)
         }
         val subtitle = TextView(this).apply {
-            text = "TACTICAL GYRO CONTROLLER"
+            text = "FANTASY ARCADE MOTION CONTROLLER"
             setTextColor(COLOR_MUTED)
             textSize = 12f
             letterSpacing = 0.14f
@@ -753,7 +753,7 @@ class TacticalGunActivity : Activity(),
         val discCard = createNeonCard()
         discCard.addView(sectionLabel("AUTO-DISCOVERED TV HOSTS (UDP :8096)"))
         discoveryEmptyLabel = TextView(this).apply {
-            text = "Scanning LAN for Pulse Strike TV..."
+            text = "Scanning LAN for Monster Bastion TV..."
             setTextColor(COLOR_MUTED)
             textSize = 13f
             setPadding(0, dp(8), 0, dp(4))
@@ -839,7 +839,7 @@ class TacticalGunActivity : Activity(),
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        shieldText = createStatPill("SHD 100", COLOR_CYAN)
+        shieldText = createStatPill("GATE HP 100", COLOR_ICE)
         scoreText = createStatPill("SCR 0", Color.WHITE)
         comboText = createStatPill("x0", COLOR_AMBER)
         calibStatusBadge = createStatPill("UNCALIB", COLOR_MUTED)
@@ -881,10 +881,10 @@ class TacticalGunActivity : Activity(),
         val weaponRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         weaponButtons = linkedMapOf()
         val weaponLabels = listOf(
-            "pistol" to "PISTOL",
-            "shotgun" to "SHOTGUN",
-            "smg" to "SMG",
-            "rail" to "RAIL"
+            "pistol" to "FLINTLOCK",
+            "shotgun" to "BLUNDER",
+            "smg" to "CROSSBOW",
+            "rail" to "BALLISTA"
         )
         for ((idx, pair) in weaponLabels.withIndex()) {
             val (id, label) = pair
@@ -933,7 +933,7 @@ class TacticalGunActivity : Activity(),
             bottomMargin = dp(10)
         })
 
-        btnOverdrive = createActionButton("OVERDRIVE 0%", COLOR_SURFACE_ALT, COLOR_MUTED) {
+        btnOverdrive = createActionButton("TIME FREEZE 0%", COLOR_SURFACE_ALT, COLOR_MUTED) {
             wsClient.sendOverdriveTrigger()
         }
         ammoCard.addView(btnOverdrive)
@@ -1005,7 +1005,7 @@ class TacticalGunActivity : Activity(),
     private fun buildCalibrationOverlay(): FrameLayout {
         val overlay = FrameLayout(this).apply {
             visibility = View.GONE
-            setBackgroundColor(Color.parseColor("#F0070B16"))
+            setBackgroundColor(Color.parseColor("#F01A1228"))
             isClickable = true
             isFocusable = true
         }
@@ -1150,9 +1150,9 @@ class TacticalGunActivity : Activity(),
     private fun updateOverdriveUi(pct: Double) {
         val clamped = pct.coerceIn(0.0, 100.0).roundToInt()
         val ready = pct >= 100.0
-        btnOverdrive.text = if (ready) "OVERDRIVE READY! [TAP]" else "OVERDRIVE $clamped%"
+        btnOverdrive.text = if (ready) "TIME FREEZE READY! [TAP]" else "TIME FREEZE $clamped%"
         if (ready) {
-            btnOverdrive.background = neonRoundedBox(Color.parseColor("#701A75"), COLOR_MAGENTA, 12f)
+            btnOverdrive.background = neonRoundedBox(Color.parseColor("#0C4A6E"), COLOR_ICE, 12f)
             btnOverdrive.setTextColor(Color.WHITE)
             if (overdriveAnimator == null) {
                 overdriveAnimator = ObjectAnimator.ofFloat(btnOverdrive, "alpha", 1f, 0.55f, 1f).apply {
@@ -1171,7 +1171,7 @@ class TacticalGunActivity : Activity(),
     }
 
     private fun updateFireTriggerVisual(pressed: Boolean) {
-        val fill = if (pressed) accentColor else Color.parseColor("#111C35")
+        val fill = if (pressed) accentColor else Color.parseColor("#2B1D42")
         val stroke = if (pressed) Color.WHITE else accentColor
         fireTriggerBtn.background = neonRoundedBox(fill, stroke, 18f, strokeDp = 3)
         fireTriggerBtn.setTextColor(if (pressed) Color.BLACK else Color.WHITE)
@@ -1218,7 +1218,8 @@ class TacticalGunActivity : Activity(),
     private fun createStatPill(initial: String, color: Int): TextView = TextView(this).apply {
         text = initial
         setTextColor(color)
-        textSize = 12f
+        textSize = 11f
+        maxLines = 1
         typeface = Typeface.MONOSPACE
         gravity = Gravity.CENTER
     }
@@ -1226,11 +1227,12 @@ class TacticalGunActivity : Activity(),
     private fun createSmallChipButton(label: String, onClick: () -> Unit): Button = Button(this).apply {
         text = label
         setTextColor(Color.WHITE)
-        textSize = 11f
+        textSize = 10f
+        maxLines = 1
         typeface = Typeface.MONOSPACE
         setTypeface(typeface, Typeface.BOLD)
         background = neonRoundedBox(COLOR_SURFACE_ALT, COLOR_BORDER, 10f)
-        setPadding(dp(4), dp(4), dp(4), dp(4))
+        setPadding(dp(2), dp(4), dp(2), dp(4))
         minHeight = 0
         minimumHeight = 0
         setOnClickListener { onClick() }
@@ -1288,16 +1290,16 @@ class TacticalGunActivity : Activity(),
      */
     private class CalibrationMiniMapView(context: Context) : View(context) {
         private var activeStep = 0
-        private var accentColor = Color.parseColor("#22D3EE")
+        private var accentColor = Color.parseColor("#F59E0B")
 
-        private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#0F172A") }
+        private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#261C38") }
         private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeWidth = 3f
-            color = Color.parseColor("#334155")
+            color = Color.parseColor("#4B3A6B")
         }
         private val donePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = COLOR_EMERALD }
-        private val pendingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#475569") }
+        private val pendingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#6B5B8A") }
         private val activePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = COLOR_AMBER }
         private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
@@ -1361,15 +1363,14 @@ class TacticalGunActivity : Activity(),
 
         private const val TRIGGER_DEBOUNCE_MS = 100L
 
-        private val COLOR_BG = Color.parseColor("#070B16")
-        private val COLOR_PANEL = Color.parseColor("#0F172A")
-        private val COLOR_SURFACE_ALT = Color.parseColor("#1E293B")
-        private val COLOR_BORDER = Color.parseColor("#334155")
-        private val COLOR_MUTED = Color.parseColor("#94A3B8")
-        private val COLOR_CYAN = Color.parseColor("#22D3EE")
-        private val COLOR_MAGENTA = Color.parseColor("#E879F9")
+        private val COLOR_BG = Color.parseColor("#1A1228")
+        private val COLOR_PANEL = Color.parseColor("#261C38")
+        private val COLOR_SURFACE_ALT = Color.parseColor("#33264A")
+        private val COLOR_BORDER = Color.parseColor("#4B3A6B")
+        private val COLOR_MUTED = Color.parseColor("#B8A9C9")
+        private val COLOR_ICE = Color.parseColor("#38BDF8")
         private val COLOR_EMERALD = Color.parseColor("#4ADE80")
-        private val COLOR_AMBER = Color.parseColor("#FBBF24")
-        private val COLOR_DANGER = Color.parseColor("#F87171")
+        private val COLOR_AMBER = Color.parseColor("#F59E0B")
+        private val COLOR_DANGER = Color.parseColor("#EF4444")
     }
 }

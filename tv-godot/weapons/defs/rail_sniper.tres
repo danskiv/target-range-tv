@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_wdef")
 weapon_id = "rail"
-display_name = "Rail Sniper"
+display_name = "Arcane Ballista"
 damage = 150
 pellets = 1
 weakpoint_mult = 2.2

@@ -1,16 +1,18 @@
 class_name DecoyBot
 extends EnemyBase
-## Friendly ALLY hologram crossing fire lanes; shooting it penalizes -150 & resets combo.
+## Friendly Villager/Knight (Knight.glb) crossing fire lanes: -150 & combo reset if shot.
 
 signal decoy_penalized(decoy: DecoyBot, shooter_id: String)
 signal escaped(decoy: DecoyBot)
 
 const DEFAULT_DEF_PATH: String = "res://entities/defs/decoy_bot.tres"
+const KNIGHT_GLB_PATH: String = "res://assets/models/heroes/Knight.glb"
+const ANIM_RUN: String = "Running_A"
 const CROSS_BOUNDS_X: float = 8.5
 const MAX_LIFETIME_S: float = 7.0
 
 var move_direction_x: float = 1.0
-var _body_mesh: MeshInstance3D = null
+var _halo_mesh: MeshInstance3D = null
 var _label: Label3D = null
 
 
@@ -25,6 +27,8 @@ func _init() -> void:
 func set_spawn_origin(pos: Vector3) -> void:
 	super.set_spawn_origin(pos)
 	move_direction_x = 1.0 if pos.x <= 0.0 else -1.0
+	if _model_root != null:
+		_model_root.rotation_degrees = Vector3(0.0, 72.0 if move_direction_x > 0.0 else -72.0, 0.0)
 
 
 func _on_tick_world(world_dt: float) -> void:
@@ -44,36 +48,58 @@ func _on_killed(killer_id: String) -> void:
 
 
 func _build_visuals() -> void:
-	if _body_mesh != null:
+	if _model_root != null or _label != null:
 		return
-	_body_mesh = MeshInstance3D.new()
-	_body_mesh.name = "HologramHull"
-	_body_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.36
-	cyl.bottom_radius = 0.44
-	cyl.height = 1.55
-	cyl.radial_segments = 8
-	_body_mesh.mesh = cyl
-	_body_mesh.position = Vector3(0.0, 0.95, 0.0)
-	var holo_mat := StandardMaterial3D.new()
-	holo_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	holo_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	holo_mat.albedo_color = Color(0.29, 0.87, 0.5, 0.58)
-	holo_mat.emission_enabled = true
-	holo_mat.emission = Color(0.29, 0.87, 0.5, 1.0)
-	holo_mat.emission_energy_multiplier = 1.8
-	_body_mesh.material_override = holo_mat
-	add_child(_body_mesh)
-	_register_flash_mesh(_body_mesh)
+	var yaw: float = 72.0 if move_direction_x > 0.0 else -72.0
+	var knight: Node3D = _load_glb_model(
+		KNIGHT_GLB_PATH,
+		Vector3(0.85, 0.85, 0.85),
+		Vector3.ZERO,
+		Vector3(0.0, yaw, 0.0),
+		true
+	)
+	if knight != null:
+		play_anim(ANIM_RUN, true)
+	else:
+		var fallback := MeshInstance3D.new()
+		fallback.name = "FallbackKnight"
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.36
+		cyl.bottom_radius = 0.44
+		cyl.height = 1.55
+		fallback.mesh = cyl
+		fallback.position = Vector3(0.0, 0.95, 0.0)
+		add_child(fallback)
+		_register_flash_mesh(fallback)
+
+	_halo_mesh = MeshInstance3D.new()
+	_halo_mesh.name = "AllyGoldHalo"
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.62
+	torus.outer_radius = 0.78
+	torus.rings = 16
+	torus.ring_segments = 6
+	_halo_mesh.mesh = torus
+	_halo_mesh.position = Vector3(0.0, 0.08, 0.0)
+	var gold_mat := StandardMaterial3D.new()
+	gold_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gold_mat.albedo_color = Color(0.98, 0.78, 0.16, 1.0)
+	gold_mat.emission_enabled = true
+	gold_mat.emission = Color(0.98, 0.78, 0.16, 1.0)
+	gold_mat.emission_energy_multiplier = 2.0
+	_halo_mesh.material_override = gold_mat
+	_halo_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_halo_mesh)
 
 	_label = Label3D.new()
 	_label.name = "AllyLabel"
-	_label.text = "ALLY"
-	_label.position = Vector3(0.0, 2.05, 0.0)
-	_label.font_size = 48
-	_label.modulate = Color(0.29, 0.87, 0.5, 1.0)
+	_label.text = "ALLY! HOLD FIRE"
+	_label.position = Vector3(0.0, 2.35, 0.0)
+	_label.font_size = 46
+	_label.modulate = Color(1.0, 0.84, 0.22, 1.0)
+	_label.outline_size = 8
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_label.no_depth_test = true
 	add_child(_label)
 
 	_create_hitbox("BodyHitbox", 0.78, Vector3(0.0, 1.05, 0.0), "body", "body")

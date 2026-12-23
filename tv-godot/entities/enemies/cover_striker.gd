@@ -1,16 +1,23 @@
 class_name CoverStriker
 extends EnemyBase
-## Peeks from cover pillars and projects a 2.6s shrinking red Lock-On Ring.
+## Skeleton Raider (Skeleton_Rogue.glb): peeks from cover pillars with a 2.6s red Lock-On Ring.
 
 const DEFAULT_DEF_PATH: String = "res://entities/defs/cover_striker.tres"
+const ROGUE_GLB_PATH: String = "res://assets/models/skeletons/Skeleton_Rogue.glb"
 const COVER_HIDE_DURATION_S: float = 1.2
 const PEEK_OFFSET_X: float = 0.95
 
+const ANIM_IDLE: String = "Idle"
+const ANIM_RUN: String = "Running_A"
+const ANIM_SHOOT: String = "1H_Ranged_Shoot"
+const ANIM_HIT: String = "Hit_A"
+const ANIM_DEATH: String = "Death_A"
+
 var peek_direction: float = 1.0
 var _cover_timer_s: float = 0.6
+var _hit_anim_timer_s: float = 0.0
 
-var _torso_mesh: MeshInstance3D = null
-var _head_mesh: MeshInstance3D = null
+var _head_glow_mesh: MeshInstance3D = null
 var _lock_ring_mesh: MeshInstance3D = null
 var _lock_ring_mat: StandardMaterial3D = null
 
@@ -30,6 +37,8 @@ func _on_setup_from_def(_hp_scale: float) -> void:
 	lock_on_remaining_s = 0.0
 	lock_on_damage_accum = 0
 	_cover_timer_s = 0.55
+	_hit_anim_timer_s = 0.0
+	play_anim(ANIM_IDLE, true)
 
 
 func start_peeking() -> void:
@@ -38,6 +47,7 @@ func start_peeking() -> void:
 	lock_on_remaining_s = enemy_def.lock_on_duration_s if enemy_def != null else 2.6
 	lock_on_damage_accum = 0
 	position.x = spawn_origin.x + peek_direction * PEEK_OFFSET_X
+	play_anim(ANIM_SHOOT, true)
 	_update_lock_ring_visual()
 
 
@@ -48,10 +58,16 @@ func retreat_to_cover() -> void:
 	lock_on_damage_accum = 0
 	_cover_timer_s = COVER_HIDE_DURATION_S
 	position.x = spawn_origin.x
+	play_anim(ANIM_RUN, true)
 	_update_lock_ring_visual()
 
 
 func _on_tick_world(world_dt: float) -> void:
+	if _hit_anim_timer_s > 0.0:
+		_hit_anim_timer_s = maxf(0.0, _hit_anim_timer_s - world_dt)
+		if _hit_anim_timer_s <= 0.0:
+			play_anim(ANIM_SHOOT if lock_on_active else ANIM_IDLE, true)
+
 	if is_occluded_in_cover:
 		_cover_timer_s -= world_dt
 		if _cover_timer_s <= 0.0:
@@ -65,6 +81,20 @@ func _on_tick_world(world_dt: float) -> void:
 			var dmg: int = enemy_def.team_shield_damage if enemy_def != null else 15
 			retreat_to_cover()
 			team_attack_landed.emit(dmg, self)
+
+
+func _apply_damage_to_part(damage: int, part_id: String, is_crit: bool) -> int:
+	var dealt: int = super._apply_damage_to_part(damage, part_id, is_crit)
+	if dealt > 0 and hp > 0:
+		_hit_anim_timer_s = 0.35
+		play_anim(ANIM_HIT, false)
+	return dealt
+
+
+func _on_killed(_killer_id: String) -> void:
+	play_anim(ANIM_DEATH, false)
+	if _lock_ring_mesh != null:
+		_lock_ring_mesh.visible = false
 
 
 func _on_lock_on_interrupted() -> void:
@@ -100,30 +130,42 @@ func _update_lock_ring_visual() -> void:
 
 
 func _build_visuals() -> void:
-	if _torso_mesh != null:
+	if _model_root != null or _lock_ring_mesh != null:
 		return
-	var hull_mat: Material = _load_shared_material(MAT_DARK_HULL_PATH, Color(0.07, 0.1, 0.18))
+	var model: Node3D = _load_glb_model(
+		ROGUE_GLB_PATH,
+		Vector3(0.85, 0.85, 0.85),
+		Vector3.ZERO,
+		Vector3.ZERO,
+		true
+	)
+	if model != null:
+		play_anim(ANIM_SHOOT if lock_on_active else ANIM_IDLE, true)
+	else:
+		var hull_mat: Material = _load_shared_material(MAT_DARK_HULL_PATH, Color(0.15, 0.14, 0.18))
+		var torso := MeshInstance3D.new()
+		torso.name = "FallbackTorso"
+		var torso_box := BoxMesh.new()
+		torso_box.size = Vector3(0.75, 1.15, 0.55)
+		torso.mesh = torso_box
+		torso.position = Vector3(0.0, 0.95, 0.0)
+		torso.material_override = hull_mat
+		add_child(torso)
+		_register_flash_mesh(torso)
+
 	var mag_mat: Material = _load_shared_material(MAT_EMISSIVE_MAGENTA_PATH, Color(0.91, 0.47, 0.98))
-
-	_torso_mesh = MeshInstance3D.new()
-	_torso_mesh.name = "Torso"
-	var torso_box := BoxMesh.new()
-	torso_box.size = Vector3(0.75, 1.15, 0.55)
-	_torso_mesh.mesh = torso_box
-	_torso_mesh.position = Vector3(0.0, 0.95, 0.0)
-	_torso_mesh.material_override = hull_mat
-	add_child(_torso_mesh)
-	_register_flash_mesh(_torso_mesh)
-
-	_head_mesh = MeshInstance3D.new()
-	_head_mesh.name = "HeadVisor"
-	var head_box := BoxMesh.new()
-	head_box.size = Vector3(0.42, 0.36, 0.42)
-	_head_mesh.mesh = head_box
-	_head_mesh.position = Vector3(0.0, 1.72, 0.05)
-	_head_mesh.material_override = mag_mat
-	_head_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_head_mesh)
+	_head_glow_mesh = MeshInstance3D.new()
+	_head_glow_mesh.name = "HeadMarker"
+	var crown_ring := TorusMesh.new()
+	crown_ring.inner_radius = 0.22
+	crown_ring.outer_radius = 0.28
+	crown_ring.rings = 12
+	crown_ring.ring_segments = 6
+	_head_glow_mesh.mesh = crown_ring
+	_head_glow_mesh.position = Vector3(0.0, 1.72, 0.05)
+	_head_glow_mesh.material_override = mag_mat
+	_head_glow_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_head_glow_mesh)
 
 	_lock_ring_mesh = MeshInstance3D.new()
 	_lock_ring_mesh.name = "LockOnRing"

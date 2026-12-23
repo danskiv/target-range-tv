@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_edef")
 enemy_id = "cover_striker"
-display_name = "Cover Striker"
+display_name = "Skeleton Raider"
 base_hp = 80
 score_value = 180
 weakpoint_mult = 1.6

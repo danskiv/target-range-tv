@@ -1,6 +1,6 @@
 class_name Lobby3D
 extends Node3D
-## Shoot-to-Select & TV D-pad 3D Lobby with Connection Info & Procedural QR.
+## Shoot-to-Select & TV D-pad 3D Fantasy Lobby with Connection Info & Procedural QR.
 
 signal operation_selected(player_id: String)
 signal party_blitz_selected(player_id: String)
@@ -10,16 +10,16 @@ signal difficulty_changed(difficulty: String)
 
 const WEAPON_ORDER: Array[String] = ["pistol", "shotgun", "smg", "rail"]
 const WEAPON_LABELS: Dictionary = {
-	"pistol": "PULSE PISTOL",
-	"shotgun": "SCATTER SHOTGUN",
-	"smg": "VECTOR SMG",
-	"rail": "RAIL SNIPER",
+	"pistol": "FLINTLOCK",
+	"shotgun": "BLUNDERBUSS",
+	"smg": "CROSSBOW",
+	"rail": "BALLISTA",
 }
 const PLAYER_COLORS: Dictionary = {
-	"P1": Color(0.133, 0.827, 0.933, 1.0),
+	"P1": Color(0.220, 0.741, 0.973, 1.0),
 	"P2": Color(0.910, 0.475, 0.976, 1.0),
 	"P3": Color(0.290, 0.871, 0.502, 1.0),
-	"P4": Color(0.984, 0.749, 0.141, 1.0),
+	"P4": Color(0.961, 0.620, 0.043, 1.0),
 }
 
 var _cards: Array[LobbyCard] = []
@@ -140,7 +140,7 @@ func set_connection_info(ip_addr: String, ws_port: int, room_code: String) -> vo
 
 func set_pilot_badges(players: Dictionary) -> void:
 	var pids: Array[String] = ["P1", "P2", "P3", "P4"]
-	for i in range(4):
+	for i: int in range(4):
 		var pid: String = pids[i]
 		var badge: PanelContainer = pilot_badges[i]
 		if badge == null:
@@ -163,14 +163,15 @@ func set_pilot_badges(players: Dictionary) -> void:
 				weapon_id = str(weap_v)
 				_pilot_weapons[pid] = weapon_id
 		var col: Color = PLAYER_COLORS[pid]
-		badge.modulate = Color.WHITE if connected else Color(0.55, 0.6, 0.7, 0.55)
+		badge.modulate = Color.WHITE if connected else Color(0.68, 0.62, 0.65, 0.62)
 		if lbl != null:
 			if connected:
-				lbl.text = "%s · %s [%s]" % [pid, pilot_name.to_upper(), weapon_id.to_upper()]
+				var w_lbl: String = str(WEAPON_LABELS.get(weapon_id, weapon_id.to_upper()))
+				lbl.text = "%s · %s [%s]" % [pid, pilot_name.to_upper(), w_lbl]
 				lbl.add_theme_color_override("font_color", col)
 			else:
 				lbl.text = "%s · WAITING" % pid
-				lbl.add_theme_color_override("font_color", Color(0.55, 0.65, 0.78, 0.85))
+				lbl.add_theme_color_override("font_color", Color(0.75, 0.68, 0.62, 0.85))
 
 
 func _setup_cards() -> void:
@@ -179,45 +180,45 @@ func _setup_cards() -> void:
 		{
 			"node": "CardOperation",
 			"id": "operation",
-			"title": "OPERATION:\nSTAGE 1",
-			"sub": "1-4P Tactical Co-op\nCyber Hangar Assault",
-			"status": "SHOOT TO DEPLOY",
-			"color": Color(0.133, 0.827, 0.933, 1.0),
+			"title": "SIEGE DEFENSE",
+			"sub": "1-4P Bastion Co-op\nDefend the Sunset Gate",
+			"status": "SHOOT TO DEFEND",
+			"color": Color(0.220, 0.741, 0.973, 1.0),
 		},
 		{
 			"node": "CardPartyBlitz",
 			"id": "party_blitz",
-			"title": "PARTY BLITZ",
-			"sub": "3x25s Arcade Gauntlet\nSolo & 2-4P Versus",
-			"status": "SHOOT TO PLAY",
-			"color": Color(0.910, 0.475, 0.976, 1.0),
+			"title": "GOBLIN CARNIVAL",
+			"sub": "3x25s Arcade Trials\nSolo & 2-4P Versus",
+			"status": "SHOOT TO ENTER",
+			"color": Color(0.863, 0.149, 0.149, 1.0),
 		},
 		{
 			"node": "CardArmory",
 			"id": "armory",
 			"title": "ARMORY",
-			"sub": "Cycle Loadout\nPistol / Shot / SMG / Rail",
+			"sub": "Cycle Fantasy Arms\nFlint/Blunder/Xbow/Ballista",
 			"status": WEAPON_LABELS["pistol"],
 			"color": Color(0.290, 0.871, 0.502, 1.0),
 		},
 		{
 			"node": "CardCalibrate",
 			"id": "calibrate",
-			"title": "CALIBRATE\n5-POINT",
+			"title": "CALIBRATE 5-PT",
 			"sub": "Affine Gyro Lock\nTrue Corner Precision",
 			"status": "SHOOT TO ALIGN",
-			"color": Color(0.984, 0.749, 0.141, 1.0),
+			"color": Color(0.961, 0.620, 0.043, 1.0),
 		},
 		{
 			"node": "CardDifficulty",
 			"id": "difficulty",
 			"title": "DIFFICULTY",
-			"sub": "Toggle Enemy Scaling\nNormal / Hard",
+			"sub": "Toggle Horde Scaling\nNormal / Hard",
 			"status": _difficulty,
 			"color": Color(0.973, 0.443, 0.443, 1.0),
 		},
 	]
-	for spec in specs:
+	for spec: Dictionary in specs:
 		var card: LobbyCard = cards_root.get_node_or_null(str(spec["node"])) as LobbyCard
 		if card == null:
 			continue
@@ -243,7 +244,7 @@ func _move_focus(delta_idx: int) -> void:
 
 func _set_focus_index(idx: int) -> void:
 	_focused_idx = clampi(idx, 0, maxi(0, _cards.size() - 1))
-	for i in range(_cards.size()):
+	for i: int in range(_cards.size()):
 		_cards[i].set_dpad_focused(i == _focused_idx)
 
 
@@ -293,7 +294,7 @@ func _on_card_shot(card_id: String, player_id: String) -> void:
 
 
 func _update_card_status(card_id: String, text: String) -> void:
-	for card in _cards:
+	for card: LobbyCard in _cards:
 		if card.card_id == card_id:
 			card.set_status(text)
 			return
@@ -333,7 +334,7 @@ func _sync_from_autoloads() -> void:
 
 	set_connection_info(ip_str, port_num, room_str)
 	if hint_label != null:
-		hint_label.text = "AIM PHONE & SHOOT PANEL  |  TV D-PAD: LEFT/RIGHT + OK"
+		hint_label.text = "AIM PHONE & SHOOT BANNER\nTV D-PAD: LEFT/RIGHT + OK"
 
 
 func _play_sfx(sfx_name: String) -> void:
@@ -367,7 +368,7 @@ static func _build_qr_texture(text: String) -> ImageTexture:
 	var reserved: PackedByteArray = PackedByteArray()
 	grid.resize(size * size)
 	reserved.resize(size * size)
-	for i in range(size * size):
+	for i: int in range(size * size):
 		grid[i] = 0
 		reserved[i] = 0
 
@@ -381,17 +382,17 @@ static func _build_qr_texture(text: String) -> ImageTexture:
 	var codewords: PackedByteArray = _qr_encode_bytes(data, data_cw)
 	var ecc: PackedByteArray = _qr_rs_ecc(codewords, ecc_cw)
 	var all_bits: Array[int] = []
-	for b in codewords:
-		for bit_i in range(7, -1, -1):
+	for b: int in codewords:
+		for bit_i: int in range(7, -1, -1):
 			all_bits.append((b >> bit_i) & 1)
-	for b in ecc:
-		for bit_i in range(7, -1, -1):
+	for b: int in ecc:
+		for bit_i: int in range(7, -1, -1):
 			all_bits.append((b >> bit_i) & 1)
 
 	_qr_place_data(grid, reserved, size, all_bits)
 	# Mask 0: (row + col) % 2 == 0
-	for r in range(size):
-		for c in range(size):
+	for r: int in range(size):
+		for c: int in range(size):
 			var idx: int = r * size + c
 			if reserved[idx] == 0 and ((r + c) % 2 == 0):
 				grid[idx] = 1 - grid[idx]
@@ -402,9 +403,9 @@ static func _build_qr_texture(text: String) -> ImageTexture:
 	var img_dim: int = size + quiet * 2
 	var img: Image = Image.create(img_dim, img_dim, false, Image.FORMAT_RGBA8)
 	img.fill(Color.WHITE)
-	var dark_col: Color = Color(0.027, 0.043, 0.086, 1.0)
-	for r in range(size):
-		for c in range(size):
+	var dark_col := Color(0.118, 0.082, 0.165, 1.0)
+	for r: int in range(size):
+		for c: int in range(size):
 			if grid[r * size + c] == 1:
 				img.set_pixel(c + quiet, r + quiet, dark_col)
 	return ImageTexture.create_from_image(img)
@@ -432,8 +433,8 @@ static func _qr_place_finder(
 	top: int,
 	left: int
 ) -> void:
-	for dr in range(-1, 8):
-		for dc in range(-1, 8):
+	for dr: int in range(-1, 8):
+		for dc: int in range(-1, 8):
 			var r: int = top + dr
 			var c: int = left + dc
 			if r < 0 or r >= size or c < 0 or c >= size:
@@ -454,8 +455,8 @@ static func _qr_place_alignment(
 	size: int,
 	center: int
 ) -> void:
-	for dr in range(-2, 3):
-		for dc in range(-2, 3):
+	for dr: int in range(-2, 3):
+		for dc: int in range(-2, 3):
 			var val: int = 1 if (absi(dr) == 2 or absi(dc) == 2 or (dr == 0 and dc == 0)) else 0
 			_qr_set_mod(grid, reserved, size, center + dr, center + dc, val)
 
@@ -465,7 +466,7 @@ static func _qr_place_timing_and_dark(
 	reserved: PackedByteArray,
 	size: int
 ) -> void:
-	for i in range(8, size - 8):
+	for i: int in range(8, size - 8):
 		var val: int = 1 if (i % 2 == 0) else 0
 		_qr_set_mod(grid, reserved, size, 6, i, val)
 		_qr_set_mod(grid, reserved, size, i, 6, val)
@@ -473,29 +474,28 @@ static func _qr_place_timing_and_dark(
 
 
 static func _qr_reserve_format(reserved: PackedByteArray, size: int) -> void:
-	for i in range(9):
+	for i: int in range(9):
 		if i != 6:
 			reserved[8 * size + i] = 1
 			reserved[i * size + 8] = 1
-	for i in range(8):
+	for i: int in range(8):
 		reserved[8 * size + (size - 1 - i)] = 1
-	for i in range(7):
+	for i: int in range(7):
 		reserved[(size - 1 - i) * size + 8] = 1
 
 
 static func _qr_encode_bytes(data: PackedByteArray, data_cw: int) -> PackedByteArray:
 	var bits: Array[int] = []
-	# Byte mode indicator 0100
 	bits.append_array([0, 1, 0, 0])
 	var length: int = mini(data.size(), data_cw - 2)
-	for i in range(7, -1, -1):
+	for i: int in range(7, -1, -1):
 		bits.append((length >> i) & 1)
-	for i in range(length):
+	for i: int in range(length):
 		var b: int = data[i]
-		for bit_i in range(7, -1, -1):
+		for bit_i: int in range(7, -1, -1):
 			bits.append((b >> bit_i) & 1)
 	var max_bits: int = data_cw * 8
-	for _t in range(4):
+	for _t: int in range(4):
 		if bits.size() < max_bits:
 			bits.append(0)
 	while bits.size() % 8 != 0 and bits.size() < max_bits:
@@ -505,7 +505,7 @@ static func _qr_encode_bytes(data: PackedByteArray, data_cw: int) -> PackedByteA
 	var idx: int = 0
 	while idx < bits.size():
 		var byte_val: int = 0
-		for j in range(8):
+		for j: int in range(8):
 			byte_val = (byte_val << 1) | bits[idx + j]
 		out.append(byte_val)
 		idx += 8
@@ -533,12 +533,12 @@ static func _qr_gf_mul(a: int, b: int) -> int:
 static func _qr_rs_ecc(data: PackedByteArray, ecc_cw: int) -> PackedByteArray:
 	var gen: Array[int] = [1]
 	var alpha_pow: int = 1
-	for _i in range(ecc_cw):
+	for _i: int in range(ecc_cw):
 		var next_gen: Array[int] = []
 		next_gen.resize(gen.size() + 1)
-		for k in range(next_gen.size()):
+		for k: int in range(next_gen.size()):
 			next_gen[k] = 0
-		for j in range(gen.size()):
+		for j: int in range(gen.size()):
 			next_gen[j] ^= gen[j]
 			next_gen[j + 1] ^= _qr_gf_mul(gen[j], alpha_pow)
 		gen = next_gen
@@ -546,18 +546,18 @@ static func _qr_rs_ecc(data: PackedByteArray, ecc_cw: int) -> PackedByteArray:
 
 	var rem: Array[int] = []
 	rem.resize(ecc_cw)
-	for i in range(ecc_cw):
+	for i: int in range(ecc_cw):
 		rem[i] = 0
-	for b in data:
+	for b: int in data:
 		var factor: int = b ^ rem[0]
-		for j in range(ecc_cw - 1):
+		for j: int in range(ecc_cw - 1):
 			rem[j] = rem[j + 1]
 		rem[ecc_cw - 1] = 0
-		for j in range(ecc_cw):
+		for j: int in range(ecc_cw):
 			rem[j] ^= _qr_gf_mul(gen[j + 1], factor)
 
 	var out: PackedByteArray = PackedByteArray()
-	for v in rem:
+	for v: int in rem:
 		out.append(v)
 	return out
 
@@ -574,9 +574,9 @@ static func _qr_place_data(
 	while col > 0:
 		if col == 6:
 			col -= 1
-		for step in range(size):
+		for step: int in range(size):
 			var r: int = (size - 1 - step) if dir_up else step
-			for offset in range(2):
+			for offset: int in range(2):
 				var c: int = col - offset
 				var idx: int = r * size + c
 				if reserved[idx] == 0:
@@ -588,10 +588,9 @@ static func _qr_place_data(
 
 
 static func _qr_write_format_info(grid: PackedInt32Array, size: int, mask: int) -> void:
-	# Format bits for ECC Level L (01) + mask (0..7), BCH + XOR 0x5412
 	var fmt_data: int = (0b01 << 3) | (mask & 0b111)
 	var rem: int = fmt_data << 10
-	for i in range(14, 9, -1):
+	for i: int in range(14, 9, -1):
 		if ((rem >> i) & 1) != 0:
 			rem ^= (0b10100110111 << (i - 10))
 	var fmt: int = ((fmt_data << 10) | rem) ^ 0x5412
@@ -602,7 +601,7 @@ static func _qr_write_format_info(grid: PackedInt32Array, size: int, mask: int) 
 		Vector2i(7, 8), Vector2i(5, 8), Vector2i(4, 8), Vector2i(3, 8),
 		Vector2i(2, 8), Vector2i(1, 8), Vector2i(0, 8),
 	]
-	for i in range(15):
+	for i: int in range(15):
 		var bit: int = (fmt >> (14 - i)) & 1
 		var p1: Vector2i = coords1[i]
 		grid[p1.x * size + p1.y] = bit

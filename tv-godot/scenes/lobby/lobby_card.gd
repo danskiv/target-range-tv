@@ -1,6 +1,6 @@
 class_name LobbyCard
 extends Area3D
-## Shootable & D-pad navigable diegetic 3D panel for the Cyber Hangar Lobby.
+## Shootable & D-pad navigable diegetic 3D fantasy crest panel for Monster Bastion Lobby.
 
 signal card_shot(card_id: String, player_id: String)
 
@@ -8,7 +8,7 @@ signal card_shot(card_id: String, player_id: String)
 @export var title_text: String = "PANEL"
 @export var subtitle_text: String = ""
 @export var status_text: String = ""
-@export var accent_color: Color = Color(0.133, 0.827, 0.933, 1.0)
+@export var accent_color: Color = Color(0.961, 0.620, 0.043, 1.0)
 
 var _dpad_focused: bool = false
 var _hit_flash: float = 0.0
@@ -47,12 +47,12 @@ func _process(delta: float) -> void:
 	scale = _base_scale * target_scale_mult
 
 	if _frame_mat != null:
-		var gold: Color = Color(0.984, 0.749, 0.141, 1.0)
+		var gold := Color(0.961, 0.620, 0.043, 1.0)
 		var base_col: Color = gold if _dpad_focused else accent_color
-		var col: Color = base_col.lerp(Color.WHITE, _hit_flash * 0.75)
+		var col: Color = base_col.lerp(Color(1.0, 0.96, 0.85, 1.0), _hit_flash * 0.75)
 		_frame_mat.albedo_color = col
 		_frame_mat.emission = col
-		_frame_mat.emission_energy_multiplier = 2.4 if _dpad_focused else 1.7 + _hit_flash * 1.5
+		_frame_mat.emission_energy_multiplier = 2.0 if _dpad_focused else 1.25 + _hit_flash * 1.4
 
 
 func configure(
@@ -89,9 +89,11 @@ func trigger_hit(player_id: String) -> void:
 
 func _setup_materials() -> void:
 	_frame_mat = StandardMaterial3D.new()
+	_frame_mat.metallic = 0.35
+	_frame_mat.roughness = 0.45
 	_frame_mat.emission_enabled = true
-	_frame_mat.emission_energy_multiplier = 1.8
-	for bar in [frame_top, frame_bottom, frame_left, frame_right]:
+	_frame_mat.emission_energy_multiplier = 1.3
+	for bar: MeshInstance3D in [frame_top, frame_bottom, frame_left, frame_right]:
 		if bar != null:
 			bar.material_override = _frame_mat
 
@@ -109,6 +111,7 @@ func _refresh_labels() -> void:
 func _apply_frame_color() -> void:
 	if _frame_mat == null:
 		return
-	var col: Color = Color(0.984, 0.749, 0.141, 1.0) if _dpad_focused else accent_color
+	var gold := Color(0.961, 0.620, 0.043, 1.0)
+	var col: Color = gold if _dpad_focused else accent_color
 	_frame_mat.albedo_color = col
 	_frame_mat.emission = col

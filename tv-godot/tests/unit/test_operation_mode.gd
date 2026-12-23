@@ -102,21 +102,25 @@ func test_weapon_tres_loading_and_controller() -> void:
 	var smg: WeaponDef = wc.get_weapon("smg")
 	var rail: WeaponDef = wc.get_weapon("rail")
 
+	_assert_eq(pistol.display_name, "Flintlock Repeater", "Pistol display_name updated")
 	_assert_eq(pistol.damage, 40, "Pistol damage = 40")
 	_assert_eq(pistol.pellets, 1, "Pistol pellets = 1")
 	_assert_eq(pistol.mag_size, 8, "Pistol mag = 8")
 	_assert_approx(pistol.reload_time_s, 1.1, 0.001, "Pistol reload = 1.1s")
 
+	_assert_eq(shotgun.display_name, "Dragon Blunderbuss", "Shotgun display_name updated")
 	_assert_eq(shotgun.damage, 28, "Shotgun damage = 28")
 	_assert_eq(shotgun.pellets, 5, "Shotgun pellets = 5")
 	_assert_true(shotgun.staggers_shield, "Shotgun staggers shield")
 	_assert_approx(shotgun.reload_time_s, 1.7, 0.001, "Shotgun reload = 1.7s")
 
+	_assert_eq(smg.display_name, "Runic Crossbow", "SMG display_name updated")
 	_assert_eq(smg.damage, 22, "SMG damage = 22")
 	_assert_true(smg.full_auto, "SMG is full_auto")
 	_assert_eq(smg.mag_size, 24, "SMG mag = 24")
 	_assert_approx(smg.reload_time_s, 1.4, 0.001, "SMG reload = 1.4s")
 
+	_assert_eq(rail.display_name, "Arcane Ballista", "Rail display_name updated")
 	_assert_eq(rail.damage, 150, "Rail damage = 150")
 	_assert_eq(rail.pierce_count, 3, "Rail pierce_count = 3")
 	_assert_true(rail.pierces_shield, "Rail pierces shield")
@@ -376,3 +380,87 @@ func test_valkyrie_boss_phases_rockets_crossfire_and_overdrive() -> void:
 		_assert_true(bool(_captured_finish[0]["victory"]), "Operation victory = true")
 	var board: Array[Dictionary] = SaveStore.get_operation_leaderboard()
 	_assert_eq(board.size(), 1, "SaveStore recorded operation leaderboard entry")
+
+
+func test_splitting_slime_splits_into_two_mini_slimes() -> void:
+	var op: OperationMode = _create_mode(1)
+	var slime: SplittingSlime = op.spawn_enemy(
+		"splitting_slime", Vector3(0.0, 0.0, -9.0)
+	) as SplittingSlime
+	_assert_true(slime != null, "SplittingSlime spawns")
+	_assert_eq(slime.hp, 60, "Large SplittingSlime base HP = 60")
+	_assert_true(not slime.is_mini, "Spawned slime is not mini")
+
+	var origin := Vector3(0.0, 0.65, 2.5)
+	var dir: Vector3 = (slime.get_body_world_pos() - origin).normalized()
+	# Shoot twice with Flintlock Repeater (40 + 40 >= 60 HP)
+	op.handle_player_shot("P1", "pistol", Vector2(0.5, 0.5), origin, dir, null)
+	_assert_true(slime.alive, "Large slime survives 40 dmg with 20 HP")
+	var kill_res: Dictionary = op.handle_player_shot(
+		"P1", "pistol", Vector2(0.5, 0.5), origin, dir, null
+	)
+	_assert_eq(int(kill_res["kills"]), 1, "2nd shot kills large slime")
+	_assert_true(not slime.alive, "Large slime marked dead")
+
+	var minis: Array[SplittingSlime] = []
+	for e: EnemyBase in op.active_enemies:
+		if e is SplittingSlime and e.alive:
+			minis.append(e as SplittingSlime)
+	_assert_eq(minis.size(), 2, "Killing large slime spawns 2 Mini Slimes")
+	if minis.size() == 2:
+		_assert_true(minis[0].is_mini and minis[1].is_mini, "Both spawned slimes are mini")
+		_assert_eq(minis[0].hp, 30, "Mini slime HP = 30")
+		_assert_eq(minis[1].hp, 30, "Mini slime 2 HP = 30")
+		var m_dir: Vector3 = (minis[0].get_body_world_pos() - origin).normalized()
+		var m_res: Dictionary = op.handle_player_shot(
+			"P1", "pistol", Vector2(0.5, 0.5), origin, m_dir, null
+		)
+		_assert_eq(int(m_res["kills"]), 1, "40 dmg pistol kills 30 HP mini slime")
+		_assert_eq(int(m_res["score_delta"]), 75, "Mini slime kill awards +75 score")
+		var alive_minis: int = 0
+		for e: EnemyBase in op.active_enemies:
+			if e is SplittingSlime and e.alive:
+				alive_minis += 1
+		_assert_eq(alive_minis, 1, "Mini slime does not split again (1 mini left)")
+
+
+func test_frost_crystal_trap_freezes_3_5s_and_doubles_damage() -> void:
+	var op: OperationMode = _create_mode(1)
+	var crystal: EmpCore = op.spawn_enemy(
+		"frost_trap", Vector3(0.0, 1.35, -10.0)
+	) as EmpCore
+	var wasp: ScoutDrone = op.spawn_enemy("scout_drone", Vector3(3.2, 1.35, -10.0)) as ScoutDrone
+	var brute: AegisHeavy = op.spawn_enemy("aegis_heavy", Vector3(-3.5, 0.0, -10.0)) as AegisHeavy
+
+	_assert_eq(crystal.trap_kind, "frost", "Frost trap has trap_kind = frost")
+	var start_z: float = brute.position.z
+
+	var origin := Vector3(0.0, 1.35, 2.5)
+	var c_dir: Vector3 = (crystal.get_body_world_pos() - origin).normalized()
+	op.handle_player_shot("P1", "pistol", Vector2(0.5, 0.5), origin, c_dir, null)
+
+	_assert_true(not crystal.alive, "Frost Crystal shattered on hit")
+	_assert_true(wasp.is_frozen(), "Venom Wasp within 5.0m is frozen")
+	_assert_true(brute.is_frozen(), "Skeleton Brute within 5.0m is frozen")
+	_assert_approx(brute.frozen_timer, 3.5, 0.01, "Freeze lasts 3.5s")
+	_assert_true(not brute.shield_active, "Freeze also staggers Skeleton Brute shield")
+
+	# Verify 0.15x movement slow while frozen (1.0s at 1.35 m/s * 0.15 = ~0.20m vs 1.35m)
+	op.tick_mode(1.0, 1.0)
+	var moved_z: float = brute.position.z - start_z
+	_assert_true(moved_z < 0.30, "Frozen Brute moves at 0.15x speed (<0.30m in 1.0s)")
+	_assert_approx(brute.frozen_timer, 2.5, 0.02, "Freeze timer ticks down to 2.5s")
+
+	# Verify 2x damage while frozen (Flintlock Repeater 40 dmg -> 80 dmg on Brute)
+	var brute_hp_before: int = brute.hp
+	var b_dir: Vector3 = (brute.get_body_world_pos() - origin).normalized()
+	var hit_res: Dictionary = op.handle_player_shot(
+		"P1", "pistol", Vector2(0.5, 0.5), origin, b_dir, null
+	)
+	_assert_eq(int(hit_res["damage"]), 80, "Frozen monster takes 2x damage (40 -> 80)")
+	_assert_eq(brute.hp, brute_hp_before - 80, "Brute HP drops by 80")
+
+	# Tick remaining 2.6s -> freeze expires
+	op.tick_mode(2.6, 2.6)
+	_assert_true(not brute.is_frozen(), "Freeze ends after 3.5s total")
+

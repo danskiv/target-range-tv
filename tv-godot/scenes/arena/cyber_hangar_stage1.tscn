@@ -1,19 +1,43 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scenes/arena/cyber_hangar_stage1.gd" id="1_arena"]
 [ext_resource type="Script" path="res://core/camera_rig.gd" id="2_cam"]
-[ext_resource type="Material" path="res://assets/materials/mat_cyber_grid.tres" id="3_grid"]
-[ext_resource type="Material" path="res://assets/materials/mat_dark_hull.tres" id="4_hull"]
-[ext_resource type="Material" path="res://assets/materials/mat_metallic_trim.tres" id="5_trim"]
-[ext_resource type="Material" path="res://assets/materials/mat_emissive_cyan.tres" id="6_cyan"]
-[ext_resource type="Material" path="res://assets/materials/mat_emissive_magenta.tres" id="7_mag"]
+[ext_resource type="PackedScene" path="res://assets/models/dungeon/floor_tile_large.glb" id="3_floor"]
+[ext_resource type="PackedScene" path="res://assets/models/dungeon/floor_tile_large_rocks.glb" id="4_floor_rocks"]
+[ext_resource type="PackedScene" path="res://assets/models/dungeon/wall.glb" id="5_wall"]
+[ext_resource type="PackedScene" path="res://assets/models/dungeon/wall_arched.glb" id="6_wall_arched"]
+[ext_resource type="PackedScene" path="res://assets/models/dungeon/wall_archedwindow_gated.glb" id="7_wall_win"]
+[ext_resource type="PackedScene" path="res://assets/models/dungeon/wall_archedwindow_gated_scaffold.glb" id="8_wall_scaf"]
+[ext_resource type="PackedScene" path="res://assets/models/dungeon/pillar_decorated.glb" id="9_pillar"]
+[ext_resource type="PackedScene" path="res://assets/models/dungeon/column.glb" id="10_col"]
+[ext_resource type="PackedScene" path="res://assets/models/dungeon/torch_lit.glb" id="11_torch_lit"]
+[ext_resource type="PackedScene" path="res://assets/models/dungeon/torch_mounted.glb" id="12_torch_mount"]
+[ext_resource type="PackedScene" path="res://assets/models/dungeon/banner_red.glb" id="13_banner_red"]
+[ext_resource type="PackedScene" path="res://assets/models/dungeon/banner_blue.glb" id="14_banner_blue"]
+[ext_resource type="PackedScene" path="res://assets/models/dungeon/crates_stacked.glb" id="15_crates"]
+[ext_resource type="PackedScene" path="res://assets/models/dungeon/barrel_small_stack.glb" id="16_barrels"]
+[ext_resource type="PackedScene" path="res://assets/models/dungeon/barrel_large_decorated.glb" id="17_barrel_lg"]
+[ext_resource type="PackedScene" path="res://assets/models/dungeon/chest_gold.glb" id="18_chest"]
 
-[sub_resource type="Environment" id="Environment_cyber"]
-background_mode = 1
-background_color = Color(0.027451, 0.0431373, 0.0862745, 1)
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sunset"]
+sky_top_color = Color(0.141176, 0.0901961, 0.219608, 1)
+sky_horizon_color = Color(0.878431, 0.478431, 0.278431, 1)
+sky_curve = 0.22
+ground_bottom_color = Color(0.105882, 0.0745098, 0.145098, 1)
+ground_horizon_color = Color(0.603922, 0.290196, 0.211765, 1)
+ground_curve = 0.15
+sun_angle_max = 18.0
+sun_curve = 0.18
+
+[sub_resource type="Sky" id="Sky_sunset"]
+sky_material = SubResource("ProceduralSkyMaterial_sunset")
+
+[sub_resource type="Environment" id="Environment_bastion"]
+background_mode = 2
+sky = SubResource("Sky_sunset")
 ambient_light_source = 2
-ambient_light_color = Color(0.105882, 0.160784, 0.278431, 1)
-ambient_light_energy = 0.75
+ambient_light_color = Color(0.360784, 0.239216, 0.368627, 1)
+ambient_light_energy = 0.72
 tonemap_mode = 2
 glow_enabled = true
 glow_levels/1 = 0.0
@@ -23,75 +47,59 @@ glow_levels/4 = 0.0
 glow_levels/5 = 0.0
 glow_levels/6 = 0.0
 glow_levels/7 = 0.0
-glow_intensity = 0.7
-glow_strength = 0.95
-glow_bloom = 0.15
+glow_intensity = 0.55
+glow_strength = 0.85
+glow_bloom = 0.12
 glow_blend_mode = 1
-glow_hdr_threshold = 1.0
+glow_hdr_threshold = 1.05
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.027451, 0.0431373, 0.0862745, 1)
-fog_density = 0.75
-fog_depth_begin = 18.0
-fog_depth_end = 42.0
+fog_light_color = Color(0.66, 0.36, 0.27, 1)
+fog_density = 0.42
+fog_depth_begin = 22.0
+fog_depth_end = 52.0
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
-size = Vector2(56, 68)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone_base"]
+albedo_color = Color(0.145, 0.11, 0.165, 1)
+roughness = 0.94
 
-[sub_resource type="BoxMesh" id="BoxMesh_rib_col"]
-size = Vector3(1.1, 10.5, 1.2)
+[sub_resource type="PlaneMesh" id="PlaneMesh_base_floor"]
+size = Vector2(84, 84)
 
-[sub_resource type="BoxMesh" id="BoxMesh_rib_top"]
-size = Vector3(26.0, 1.0, 1.2)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dais"]
+albedo_color = Color(0.22, 0.175, 0.235, 1)
+roughness = 0.88
 
-[sub_resource type="BoxMesh" id="BoxMesh_rib_strip"]
-size = Vector3(0.14, 9.6, 0.18)
+[sub_resource type="BoxMesh" id="BoxMesh_boss_dais"]
+size = Vector3(11.5, 0.45, 6.5)
 
-[sub_resource type="BoxMesh" id="BoxMesh_skybridge"]
-size = Vector3(24.0, 0.8, 3.2)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flame"]
+shading_mode = 0
+albedo_color = Color(1.6, 0.72, 0.2, 1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_skybridge_rail"]
-size = Vector3(24.0, 0.12, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_boss_pad"]
-size = Vector3(14.0, 0.45, 8.0)
-
-[sub_resource type="BoxMesh" id="BoxMesh_pillar"]
-size = Vector3(1.35, 2.7, 1.1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_pillar_cap"]
-size = Vector3(1.5, 0.22, 1.25)
-
-[sub_resource type="BoxMesh" id="BoxMesh_pillar_neon"]
-size = Vector3(1.38, 0.1, 1.14)
+[sub_resource type="SphereMesh" id="SphereMesh_flame"]
+radius = 0.14
+height = 0.32
+radial_segments = 10
+rings = 6
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_pillar"]
 size = Vector3(1.35, 2.7, 1.1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_beam"]
-transparency = 1
-blend_mode = 1
-cull_mode = 2
-shading_mode = 0
-albedo_color = Color(0.133333, 0.827451, 0.933333, 0.08)
-
-[sub_resource type="QuadMesh" id="QuadMesh_beam"]
-size = Vector2(2.6, 12.0)
 
 [node name="CyberHangarStage1" type="Node3D"]
 script = ExtResource("1_arena")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_cyber")
+environment = SubResource("Environment_bastion")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.965926, -0.183013, 0.183013, 0, 0.707107, 0.707107, -0.258819, -0.683013, 0.683013, 0, 12, 4)
-light_color = Color(0.75, 0.92, 1, 1)
+transform = Transform3D(0.913545, -0.214957, 0.34555, 0, 0.848048, 0.529919, -0.406737, -0.482491, 0.77473, -4, 14, 6)
+light_color = Color(1, 0.823529, 0.615686, 1)
 light_energy = 1.15
 shadow_enabled = false
 
 [node name="FlashOmniLight" type="OmniLight3D" parent="."]
-light_color = Color(0.133333, 0.827451, 0.933333, 1)
+light_color = Color(0.960784, 0.619608, 0.0431373, 1)
 light_energy = 0.0
 shadow_enabled = false
 omni_range = 9.0
@@ -102,152 +110,243 @@ script = ExtResource("2_cam")
 
 [node name="Architecture" type="Node3D" parent="."]
 
-[node name="GridFloor" type="MeshInstance3D" parent="Architecture"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18)
+[node name="CourtyardSubfloor" type="MeshInstance3D" parent="Architecture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, -18)
 cast_shadow = 0
-material_override = ExtResource("3_grid")
-mesh = SubResource("PlaneMesh_floor")
+material_override = SubResource("StandardMaterial3D_stone_base")
+mesh = SubResource("PlaneMesh_base_floor")
 
-[node name="GantryRib1" type="Node3D" parent="Architecture"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+[node name="StoneTiles" type="Node3D" parent="Architecture"]
 
-[node name="LeftCol" type="MeshInstance3D" parent="Architecture/GantryRib1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 5.25, 0)
+[node name="Tile_0_0" parent="Architecture/StoneTiles" instance=ExtResource("4_floor_rocks")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, -12, -0.05, -1)
+
+[node name="Tile_1_0" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, -6, -0.05, -1)
+
+[node name="Tile_2_0" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, 0, -0.05, -1)
+
+[node name="Tile_3_0" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, 6, -0.05, -1)
+
+[node name="Tile_4_0" parent="Architecture/StoneTiles" instance=ExtResource("4_floor_rocks")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, 12, -0.05, -1)
+
+[node name="Tile_0_1" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, -12, -0.05, -7)
+
+[node name="Tile_1_1" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, -6, -0.05, -7)
+
+[node name="Tile_2_1" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, 0, -0.05, -7)
+
+[node name="Tile_3_1" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, 6, -0.05, -7)
+
+[node name="Tile_4_1" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, 12, -0.05, -7)
+
+[node name="Tile_0_2" parent="Architecture/StoneTiles" instance=ExtResource("4_floor_rocks")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, -12, -0.05, -13)
+
+[node name="Tile_1_2" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, -6, -0.05, -13)
+
+[node name="Tile_2_2" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, 0, -0.05, -13)
+
+[node name="Tile_3_2" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, 6, -0.05, -13)
+
+[node name="Tile_4_2" parent="Architecture/StoneTiles" instance=ExtResource("4_floor_rocks")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, 12, -0.05, -13)
+
+[node name="Tile_0_3" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, -12, -0.05, -19)
+
+[node name="Tile_1_3" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, -6, -0.05, -19)
+
+[node name="Tile_2_3" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, 0, -0.05, -19)
+
+[node name="Tile_3_3" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, 6, -0.05, -19)
+
+[node name="Tile_4_3" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, 12, -0.05, -19)
+
+[node name="Tile_0_4" parent="Architecture/StoneTiles" instance=ExtResource("4_floor_rocks")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, -12, -0.05, -25)
+
+[node name="Tile_1_4" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, -6, -0.05, -25)
+
+[node name="Tile_2_4" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, 0, -0.05, -25)
+
+[node name="Tile_3_4" parent="Architecture/StoneTiles" instance=ExtResource("3_floor")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, 6, -0.05, -25)
+
+[node name="Tile_4_4" parent="Architecture/StoneTiles" instance=ExtResource("4_floor_rocks")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.5, 12, -0.05, -25)
+
+[node name="BossDais" type="MeshInstance3D" parent="Architecture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, -24.5)
 cast_shadow = 0
-material_override = ExtResource("4_hull")
-mesh = SubResource("BoxMesh_rib_col")
+material_override = SubResource("StandardMaterial3D_dais")
+mesh = SubResource("BoxMesh_boss_dais")
 
-[node name="RightCol" type="MeshInstance3D" parent="Architecture/GantryRib1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 5.25, 0)
+[node name="CastleWalls" type="Node3D" parent="Architecture"]
+
+[node name="GateCenterArch" parent="Architecture/CastleWalls" instance=ExtResource("6_wall_arched")]
+transform = Transform3D(2.1, 0, 0, 0, 1.85, 0, 0, 0, 1.6, 0, 0, -28.2)
+
+[node name="GateWindowLeft" parent="Architecture/CastleWalls" instance=ExtResource("7_wall_win")]
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.5, -7.2, 0, -28.0)
+
+[node name="GateWindowRight" parent="Architecture/CastleWalls" instance=ExtResource("7_wall_win")]
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.5, 7.2, 0, -28.0)
+
+[node name="GateWallOuterLeft" parent="Architecture/CastleWalls" instance=ExtResource("5_wall")]
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.5, -13.6, 0, -27.8)
+
+[node name="GateWallOuterRight" parent="Architecture/CastleWalls" instance=ExtResource("5_wall")]
+transform = Transform3D(1.65, 0, 0, 0, 1.65, 0, 0, 0, 1.5, 13.6, 0, -27.8)
+
+[node name="GateScaffoldLeft" parent="Architecture/CastleWalls" instance=ExtResource("8_wall_scaf")]
+transform = Transform3D(1.5, 0, 0, 0, 1.55, 0, 0, 0, 1.4, -19.2, 0, -26.5)
+
+[node name="GateScaffoldRight" parent="Architecture/CastleWalls" instance=ExtResource("8_wall_scaf")]
+transform = Transform3D(1.5, 0, 0, 0, 1.55, 0, 0, 0, 1.4, 19.2, 0, -26.5)
+
+[node name="LeftWall1" parent="Architecture/CastleWalls" instance=ExtResource("7_wall_win")]
+transform = Transform3D(0, 0, 1.4, 0, 1.55, 0, -1.5, 0, 0, -14.5, 0, -4)
+
+[node name="LeftWall2" parent="Architecture/CastleWalls" instance=ExtResource("6_wall_arched")]
+transform = Transform3D(0, 0, 1.4, 0, 1.55, 0, -1.5, 0, 0, -14.5, 0, -10)
+
+[node name="LeftWall3" parent="Architecture/CastleWalls" instance=ExtResource("7_wall_win")]
+transform = Transform3D(0, 0, 1.4, 0, 1.55, 0, -1.5, 0, 0, -14.5, 0, -16)
+
+[node name="LeftWall4" parent="Architecture/CastleWalls" instance=ExtResource("5_wall")]
+transform = Transform3D(0, 0, 1.4, 0, 1.55, 0, -1.5, 0, 0, -14.5, 0, -22)
+
+[node name="RightWall1" parent="Architecture/CastleWalls" instance=ExtResource("7_wall_win")]
+transform = Transform3D(0, 0, -1.4, 0, 1.55, 0, 1.5, 0, 0, 14.5, 0, -4)
+
+[node name="RightWall2" parent="Architecture/CastleWalls" instance=ExtResource("6_wall_arched")]
+transform = Transform3D(0, 0, -1.4, 0, 1.55, 0, 1.5, 0, 0, 14.5, 0, -10)
+
+[node name="RightWall3" parent="Architecture/CastleWalls" instance=ExtResource("7_wall_win")]
+transform = Transform3D(0, 0, -1.4, 0, 1.55, 0, 1.5, 0, 0, 14.5, 0, -16)
+
+[node name="RightWall4" parent="Architecture/CastleWalls" instance=ExtResource("5_wall")]
+transform = Transform3D(0, 0, -1.4, 0, 1.55, 0, 1.5, 0, 0, 14.5, 0, -22)
+
+[node name="BannersAndProps" type="Node3D" parent="Architecture"]
+
+[node name="BannerGateLeft" parent="Architecture/BannersAndProps" instance=ExtResource("13_banner_red")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -4.4, 1.5, -26.8)
+
+[node name="BannerGateRight" parent="Architecture/BannersAndProps" instance=ExtResource("14_banner_blue")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 4.4, 1.5, -26.8)
+
+[node name="BannerLeft1" parent="Architecture/BannersAndProps" instance=ExtResource("13_banner_red")]
+transform = Transform3D(0, 0, 1.25, 0, 1.25, 0, -1.25, 0, 0, -13.4, 1.6, -10.0)
+
+[node name="BannerLeft2" parent="Architecture/BannersAndProps" instance=ExtResource("14_banner_blue")]
+transform = Transform3D(0, 0, 1.25, 0, 1.25, 0, -1.25, 0, 0, -13.4, 1.6, -22.0)
+
+[node name="BannerRight1" parent="Architecture/BannersAndProps" instance=ExtResource("14_banner_blue")]
+transform = Transform3D(0, 0, -1.25, 0, 1.25, 0, 1.25, 0, 0, 13.4, 1.6, -10.0)
+
+[node name="BannerRight2" parent="Architecture/BannersAndProps" instance=ExtResource("13_banner_red")]
+transform = Transform3D(0, 0, -1.25, 0, 1.25, 0, 1.25, 0, 0, 13.4, 1.6, -22.0)
+
+[node name="CratesLeft" parent="Architecture/BannersAndProps" instance=ExtResource("15_crates")]
+transform = Transform3D(1.1, 0, 0.25, 0, 1.1, 0, -0.25, 0, 1.1, -11.2, 0.0, -6.5)
+
+[node name="BarrelsRight" parent="Architecture/BannersAndProps" instance=ExtResource("16_barrels")]
+transform = Transform3D(1.15, 0, -0.3, 0, 1.15, 0, 0.3, 0, 1.15, 11.2, 0.0, -7.2)
+
+[node name="BarrelBigLeft" parent="Architecture/BannersAndProps" instance=ExtResource("17_barrel_lg")]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, -11.5, 0.0, -13.5)
+
+[node name="CratesRight" parent="Architecture/BannersAndProps" instance=ExtResource("15_crates")]
+transform = Transform3D(1.05, 0, -0.2, 0, 1.05, 0, 0.2, 0, 1.05, 11.4, 0.0, -16.8)
+
+[node name="BarrelsLeftBack" parent="Architecture/BannersAndProps" instance=ExtResource("16_barrels")]
+transform = Transform3D(1.1, 0, 0.2, 0, 1.1, 0, -0.2, 0, 1.1, -11.0, 0.0, -19.5)
+
+[node name="TreasureChest" parent="Architecture/BannersAndProps" instance=ExtResource("18_chest")]
+transform = Transform3D(0.95, 0, -0.35, 0, 0.95, 0, 0.35, 0, 0.95, 9.6, 0.0, -23.2)
+
+[node name="BrazierCol1" parent="Architecture/BannersAndProps" instance=ExtResource("10_col")]
+transform = Transform3D(1.15, 0, 0, 0, 1.1, 0, 0, 0, 1.15, -5.8, 0.0, -23.8)
+
+[node name="BrazierCol2" parent="Architecture/BannersAndProps" instance=ExtResource("10_col")]
+transform = Transform3D(1.15, 0, 0, 0, 1.1, 0, 0, 0, 1.15, 5.8, 0.0, -23.8)
+
+[node name="BrazierCol3" parent="Architecture/BannersAndProps" instance=ExtResource("10_col")]
+transform = Transform3D(1.1, 0, 0, 0, 1.0, 0, 0, 0, 1.1, -9.2, 0.0, -15.0)
+
+[node name="BrazierCol4" parent="Architecture/BannersAndProps" instance=ExtResource("10_col")]
+transform = Transform3D(1.1, 0, 0, 0, 1.0, 0, 0, 0, 1.1, 9.2, 0.0, -15.0)
+
+[node name="Torches" type="Node3D" parent="Architecture"]
+
+[node name="TorchStanding1" parent="Architecture/Torches" instance=ExtResource("11_torch_lit")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -5.8, 1.9, -23.8)
+
+[node name="TorchStanding2" parent="Architecture/Torches" instance=ExtResource("11_torch_lit")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 5.8, 1.9, -23.8)
+
+[node name="TorchStanding3" parent="Architecture/Torches" instance=ExtResource("11_torch_lit")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -9.2, 1.75, -15.0)
+
+[node name="TorchStanding4" parent="Architecture/Torches" instance=ExtResource("11_torch_lit")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 9.2, 1.75, -15.0)
+
+[node name="TorchMountedLeft1" parent="Architecture/Torches" instance=ExtResource("12_torch_mount")]
+transform = Transform3D(0, 0, 1.25, 0, 1.25, 0, -1.25, 0, 0, -13.5, 3.1, -6.5)
+
+[node name="TorchMountedRight1" parent="Architecture/Torches" instance=ExtResource("12_torch_mount")]
+transform = Transform3D(0, 0, -1.25, 0, 1.25, 0, 1.25, 0, 0, 13.5, 3.1, -6.5)
+
+[node name="TorchMountedLeft2" parent="Architecture/Torches" instance=ExtResource("12_torch_mount")]
+transform = Transform3D(0, 0, 1.25, 0, 1.25, 0, -1.25, 0, 0, -13.5, 3.1, -18.5)
+
+[node name="TorchMountedRight2" parent="Architecture/Torches" instance=ExtResource("12_torch_mount")]
+transform = Transform3D(0, 0, -1.25, 0, 1.25, 0, 1.25, 0, 0, 13.5, 3.1, -18.5)
+
+[node name="TorchFlames" type="Node3D" parent="Architecture"]
+
+[node name="Flame1" type="MeshInstance3D" parent="Architecture/TorchFlames"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 2.75, -23.8)
 cast_shadow = 0
-material_override = ExtResource("4_hull")
-mesh = SubResource("BoxMesh_rib_col")
+material_override = SubResource("StandardMaterial3D_flame")
+mesh = SubResource("SphereMesh_flame")
 
-[node name="TopBeam" type="MeshInstance3D" parent="Architecture/GantryRib1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.2, 0)
+[node name="Flame2" type="MeshInstance3D" parent="Architecture/TorchFlames"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 2.75, -23.8)
 cast_shadow = 0
-material_override = ExtResource("5_trim")
-mesh = SubResource("BoxMesh_rib_top")
+material_override = SubResource("StandardMaterial3D_flame")
+mesh = SubResource("SphereMesh_flame")
 
-[node name="LeftNeon" type="MeshInstance3D" parent="Architecture/GantryRib1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.9, 5.0, 0.55)
+[node name="Flame3" type="MeshInstance3D" parent="Architecture/TorchFlames"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 2.55, -15.0)
 cast_shadow = 0
-material_override = ExtResource("6_cyan")
-mesh = SubResource("BoxMesh_rib_strip")
+material_override = SubResource("StandardMaterial3D_flame")
+mesh = SubResource("SphereMesh_flame")
 
-[node name="RightNeon" type="MeshInstance3D" parent="Architecture/GantryRib1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.9, 5.0, 0.55)
+[node name="Flame4" type="MeshInstance3D" parent="Architecture/TorchFlames"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 2.55, -15.0)
 cast_shadow = 0
-material_override = ExtResource("6_cyan")
-mesh = SubResource("BoxMesh_rib_strip")
-
-[node name="GantryRib2" type="Node3D" parent="Architecture"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -13)
-
-[node name="LeftCol" type="MeshInstance3D" parent="Architecture/GantryRib2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 5.25, 0)
-cast_shadow = 0
-material_override = ExtResource("4_hull")
-mesh = SubResource("BoxMesh_rib_col")
-
-[node name="RightCol" type="MeshInstance3D" parent="Architecture/GantryRib2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 5.25, 0)
-cast_shadow = 0
-material_override = ExtResource("4_hull")
-mesh = SubResource("BoxMesh_rib_col")
-
-[node name="TopBeam" type="MeshInstance3D" parent="Architecture/GantryRib2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.2, 0)
-cast_shadow = 0
-material_override = ExtResource("5_trim")
-mesh = SubResource("BoxMesh_rib_top")
-
-[node name="LeftNeon" type="MeshInstance3D" parent="Architecture/GantryRib2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.9, 5.0, 0.55)
-cast_shadow = 0
-material_override = ExtResource("7_mag")
-mesh = SubResource("BoxMesh_rib_strip")
-
-[node name="RightNeon" type="MeshInstance3D" parent="Architecture/GantryRib2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.9, 5.0, 0.55)
-cast_shadow = 0
-material_override = ExtResource("7_mag")
-mesh = SubResource("BoxMesh_rib_strip")
-
-[node name="GantryRib3" type="Node3D" parent="Architecture"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -21)
-
-[node name="LeftCol" type="MeshInstance3D" parent="Architecture/GantryRib3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 5.25, 0)
-cast_shadow = 0
-material_override = ExtResource("4_hull")
-mesh = SubResource("BoxMesh_rib_col")
-
-[node name="RightCol" type="MeshInstance3D" parent="Architecture/GantryRib3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 5.25, 0)
-cast_shadow = 0
-material_override = ExtResource("4_hull")
-mesh = SubResource("BoxMesh_rib_col")
-
-[node name="TopBeam" type="MeshInstance3D" parent="Architecture/GantryRib3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.2, 0)
-cast_shadow = 0
-material_override = ExtResource("5_trim")
-mesh = SubResource("BoxMesh_rib_top")
-
-[node name="LeftNeon" type="MeshInstance3D" parent="Architecture/GantryRib3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.9, 5.0, 0.55)
-cast_shadow = 0
-material_override = ExtResource("6_cyan")
-mesh = SubResource("BoxMesh_rib_strip")
-
-[node name="RightNeon" type="MeshInstance3D" parent="Architecture/GantryRib3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.9, 5.0, 0.55)
-cast_shadow = 0
-material_override = ExtResource("6_cyan")
-mesh = SubResource("BoxMesh_rib_strip")
-
-[node name="BackSkybridge" type="MeshInstance3D" parent="Architecture"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, -20.5)
-cast_shadow = 0
-material_override = ExtResource("4_hull")
-mesh = SubResource("BoxMesh_skybridge")
-
-[node name="SkybridgeNeon" type="MeshInstance3D" parent="Architecture/BackSkybridge"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 1.55)
-cast_shadow = 0
-material_override = ExtResource("6_cyan")
-mesh = SubResource("BoxMesh_skybridge_rail")
-
-[node name="BossPadPlatform" type="MeshInstance3D" parent="Architecture"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -24.5)
-cast_shadow = 0
-material_override = ExtResource("5_trim")
-mesh = SubResource("BoxMesh_boss_pad")
-
-[node name="LightBeam1" type="MeshInstance3D" parent="Architecture"]
-transform = Transform3D(0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 0, 0, 1, -8.5, 5.2, -9)
-cast_shadow = 0
-material_override = SubResource("StandardMaterial3D_beam")
-mesh = SubResource("QuadMesh_beam")
-
-[node name="LightBeam2" type="MeshInstance3D" parent="Architecture"]
-transform = Transform3D(0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 0, 0, 1, 8.5, 5.2, -9)
-cast_shadow = 0
-material_override = SubResource("StandardMaterial3D_beam")
-mesh = SubResource("QuadMesh_beam")
-
-[node name="LightBeam3" type="MeshInstance3D" parent="Architecture"]
-transform = Transform3D(0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 0, 0, 1, -8.5, 5.2, -18)
-cast_shadow = 0
-material_override = SubResource("StandardMaterial3D_beam")
-mesh = SubResource("QuadMesh_beam")
-
-[node name="LightBeam4" type="MeshInstance3D" parent="Architecture"]
-transform = Transform3D(0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 0, 0, 1, 8.5, 5.2, -18)
-cast_shadow = 0
-material_override = SubResource("StandardMaterial3D_beam")
-mesh = SubResource("QuadMesh_beam")
+material_override = SubResource("StandardMaterial3D_flame")
+mesh = SubResource("SphereMesh_flame")
 
 [node name="CoverPillars" type="Node3D" parent="."]
 
@@ -256,22 +355,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 1.35, -8.5)
 collision_layer = 2
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="CoverPillars/CoverPillar1"]
-cast_shadow = 0
-material_override = ExtResource("4_hull")
-mesh = SubResource("BoxMesh_pillar")
-
-[node name="TopCap" type="MeshInstance3D" parent="CoverPillars/CoverPillar1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
-cast_shadow = 0
-material_override = ExtResource("5_trim")
-mesh = SubResource("BoxMesh_pillar_cap")
-
-[node name="NeonTrim" type="MeshInstance3D" parent="CoverPillars/CoverPillar1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
-cast_shadow = 0
-material_override = ExtResource("6_cyan")
-mesh = SubResource("BoxMesh_pillar_neon")
+[node name="PillarModel" parent="CoverPillars/CoverPillar1" instance=ExtResource("9_pillar")]
+transform = Transform3D(0.64, 0, 0, 0, 0.68, 0, 0, 0, 0.64, 0, -1.35, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CoverPillars/CoverPillar1"]
 shape = SubResource("BoxShape3D_pillar")
@@ -281,22 +366,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1.35, -12.0)
 collision_layer = 2
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="CoverPillars/CoverPillar2"]
-cast_shadow = 0
-material_override = ExtResource("4_hull")
-mesh = SubResource("BoxMesh_pillar")
-
-[node name="TopCap" type="MeshInstance3D" parent="CoverPillars/CoverPillar2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
-cast_shadow = 0
-material_override = ExtResource("5_trim")
-mesh = SubResource("BoxMesh_pillar_cap")
-
-[node name="NeonTrim" type="MeshInstance3D" parent="CoverPillars/CoverPillar2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
-cast_shadow = 0
-material_override = ExtResource("7_mag")
-mesh = SubResource("BoxMesh_pillar_neon")
+[node name="PillarModel" parent="CoverPillars/CoverPillar2" instance=ExtResource("9_pillar")]
+transform = Transform3D(0.64, 0, 0, 0, 0.68, 0, 0, 0, 0.64, 0, -1.35, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CoverPillars/CoverPillar2"]
 shape = SubResource("BoxShape3D_pillar")
@@ -306,22 +377,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 1.35, -12.0)
 collision_layer = 2
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="CoverPillars/CoverPillar3"]
-cast_shadow = 0
-material_override = ExtResource("4_hull")
-mesh = SubResource("BoxMesh_pillar")
-
-[node name="TopCap" type="MeshInstance3D" parent="CoverPillars/CoverPillar3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
-cast_shadow = 0
-material_override = ExtResource("5_trim")
-mesh = SubResource("BoxMesh_pillar_cap")
-
-[node name="NeonTrim" type="MeshInstance3D" parent="CoverPillars/CoverPillar3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
-cast_shadow = 0
-material_override = ExtResource("7_mag")
-mesh = SubResource("BoxMesh_pillar_neon")
+[node name="PillarModel" parent="CoverPillars/CoverPillar3" instance=ExtResource("9_pillar")]
+transform = Transform3D(0.64, 0, 0, 0, 0.68, 0, 0, 0, 0.64, 0, -1.35, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CoverPillars/CoverPillar3"]
 shape = SubResource("BoxShape3D_pillar")
@@ -331,22 +388,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 1.35, -8.5)
 collision_layer = 2
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="CoverPillars/CoverPillar4"]
-cast_shadow = 0
-material_override = ExtResource("4_hull")
-mesh = SubResource("BoxMesh_pillar")
-
-[node name="TopCap" type="MeshInstance3D" parent="CoverPillars/CoverPillar4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
-cast_shadow = 0
-material_override = ExtResource("5_trim")
-mesh = SubResource("BoxMesh_pillar_cap")
-
-[node name="NeonTrim" type="MeshInstance3D" parent="CoverPillars/CoverPillar4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
-cast_shadow = 0
-material_override = ExtResource("6_cyan")
-mesh = SubResource("BoxMesh_pillar_neon")
+[node name="PillarModel" parent="CoverPillars/CoverPillar4" instance=ExtResource("9_pillar")]
+transform = Transform3D(0.64, 0, 0, 0, 0.68, 0, 0, 0, 0.64, 0, -1.35, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CoverPillars/CoverPillar4"]
 shape = SubResource("BoxShape3D_pillar")

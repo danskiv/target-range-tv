@@ -1,23 +1,32 @@
 class_name PodiumStage
 extends Node3D
-## 3D Neon Podium Ceremony stage obeying Mali 720p zero-shadow budget.
-## Ranks #1 (Gold), #2 (Cyan), #3 (Magenta), #4 (Emerald/Slate) pedestals
-## rise smoothly with Label3D pilot stats/titles and CPUParticles3D confetti bursts.
+## 3D Fantasy Hero Podium Ceremony obeying Mali 720p zero-shadow budget.
+## Ranks #1..#4 castle stone pedestals rise smoothly with 3D Hero models
+## (P1 Knight, P2 Mage, P3 Rogue, P4 Barbarian) looping "Cheer" animations.
 
 signal podium_animation_finished
 
-const TARGET_HEIGHTS: Array[float] = [2.4, 1.7, 1.2, 0.7]
+const TARGET_HEIGHTS: Array[float] = [2.2, 1.55, 1.1, 0.65]
 const PEDESTAL_COLORS: Array[Color] = [
-	Color("#FBBF24"),
-	Color("#22D3EE"),
-	Color("#E879F9"),
+	Color("#F59E0B"),
+	Color("#38BDF8"),
+	Color("#DC2626"),
 	Color("#4ADE80"),
 ]
+const HERO_SCENES: Dictionary = {
+	"P1": preload("res://assets/models/heroes/Knight.glb"),
+	"P2": preload("res://assets/models/heroes/Mage.glb"),
+	"P3": preload("res://assets/models/heroes/Rogue.glb"),
+	"P4": preload("res://assets/models/heroes/Barbarian.glb"),
+}
+const HERO_SCALE: Vector3 = Vector3(0.95, 0.95, 0.95)
 const RISE_DURATION_SEC: float = 1.15
 
 var _animating: bool = false
 var _anim_elapsed: float = 0.0
 var _active_count: int = 0
+var _hero_nodes: Dictionary = {}
+var _hero_players: Dictionary = {}
 
 @onready var pedestals: Array[Node3D] = [
 	$Pedestals/Pedestal1,
@@ -30,6 +39,7 @@ var _active_count: int = 0
 
 
 func _ready() -> void:
+	_init_hero_pool()
 	reset_podium()
 
 
@@ -46,6 +56,7 @@ func _process(delta: float) -> void:
 
 
 func present_podium(standings: Array[Dictionary]) -> void:
+	_hide_all_heroes()
 	_active_count = mini(standings.size(), pedestals.size())
 	for i: int in range(pedestals.size()):
 		var ped: Node3D = pedestals[i]
@@ -74,9 +85,10 @@ func present_podium(standings: Array[Dictionary]) -> void:
 			info_lbl.modulate = trim_col
 		if title_lbl != null:
 			title_lbl.text = "[%s]" % title
-			title_lbl.modulate = Color("#FBBF24") if i == 0 else Color(0.92, 0.96, 1.0, 1.0)
+			title_lbl.modulate = Color("#F59E0B") if i == 0 else Color(0.99, 0.94, 0.85, 1.0)
 
 		_tint_pedestal(ped, trim_col)
+		_attach_hero_to_pedestal(ped, pid)
 
 	_anim_elapsed = 0.0
 	_animating = _active_count > 0
@@ -86,12 +98,18 @@ func present_podium(standings: Array[Dictionary]) -> void:
 
 func advance_animation(delta: float) -> void:
 	_process(delta)
+	for pid: String in _hero_players.keys():
+		var hero: Node3D = _hero_nodes.get(pid, null) as Node3D
+		var ap: AnimationPlayer = _hero_players[pid] as AnimationPlayer
+		if hero != null and hero.visible and ap != null and ap.is_playing():
+			ap.advance(delta)
 
 
 func reset_podium() -> void:
 	_animating = false
 	_anim_elapsed = 0.0
 	_active_count = 0
+	_hide_all_heroes()
 	for i: int in range(pedestals.size()):
 		var ped: Node3D = pedestals[i]
 		if ped != null:
@@ -132,6 +150,76 @@ func get_pedestal_texts(index: int) -> Dictionary:
 	}
 
 
+func _init_hero_pool() -> void:
+	_hero_nodes.clear()
+	_hero_players.clear()
+	for pid: String in HERO_SCENES.keys():
+		var scene: PackedScene = HERO_SCENES[pid] as PackedScene
+		if scene == null:
+			continue
+		var hero: Node3D = scene.instantiate() as Node3D
+		if hero == null:
+			continue
+		hero.name = "Hero_%s" % pid
+		hero.scale = HERO_SCALE
+		hero.visible = false
+		add_child(hero)
+		_hero_nodes[pid] = hero
+		var ap: AnimationPlayer = _find_animation_player(hero)
+		if ap != null:
+			if ap.has_animation("Cheer"):
+				var anim: Animation = ap.get_animation("Cheer")
+				if anim != null:
+					anim.loop_mode = Animation.LOOP_LINEAR
+			_hero_players[pid] = ap
+
+
+func _hide_all_heroes() -> void:
+	for pid: String in _hero_nodes.keys():
+		var hero: Node3D = _hero_nodes[pid] as Node3D
+		if hero != null:
+			hero.visible = false
+			if hero.get_parent() != self:
+				hero.get_parent().remove_child(hero)
+				add_child(hero)
+	for pid: String in _hero_players.keys():
+		var ap: AnimationPlayer = _hero_players[pid] as AnimationPlayer
+		if ap != null:
+			ap.stop()
+
+
+func _attach_hero_to_pedestal(ped: Node3D, player_id: String) -> void:
+	var pid_key: String = player_id if _hero_nodes.has(player_id) else "P1"
+	var hero: Node3D = _hero_nodes.get(pid_key, null) as Node3D
+	var anchor: Node3D = ped.get_node_or_null("HeroAnchor") as Node3D
+	if hero == null or anchor == null:
+		return
+	if hero.get_parent() != anchor:
+		if hero.get_parent() != null:
+			hero.get_parent().remove_child(hero)
+		anchor.add_child(hero)
+	hero.position = Vector3.ZERO
+	hero.rotation = Vector3.ZERO
+	hero.scale = HERO_SCALE
+	hero.visible = true
+	var ap: AnimationPlayer = _hero_players.get(pid_key, null) as AnimationPlayer
+	if ap != null:
+		if ap.has_animation("Cheer"):
+			ap.play("Cheer")
+		elif ap.has_animation("Idle"):
+			ap.play("Idle")
+
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child: Node in node.get_children():
+		var found: AnimationPlayer = _find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
+
 func _apply_pedestal_heights(progress: float) -> void:
 	for i: int in range(pedestals.size()):
 		var ped: Node3D = pedestals[i]
@@ -144,14 +232,17 @@ func _apply_pedestal_heights(progress: float) -> void:
 func _set_pedestal_height(ped: Node3D, height_m: float) -> void:
 	var col_mesh: MeshInstance3D = ped.get_node_or_null("Column") as MeshInstance3D
 	var top_ring: MeshInstance3D = ped.get_node_or_null("TopRing") as MeshInstance3D
+	var hero_anchor: Node3D = ped.get_node_or_null("HeroAnchor") as Node3D
 	var label_anchor: Node3D = ped.get_node_or_null("LabelAnchor") as Node3D
 	if col_mesh != null:
 		col_mesh.scale.y = height_m
 		col_mesh.position.y = height_m * 0.5
 	if top_ring != null:
 		top_ring.position.y = height_m + 0.06
+	if hero_anchor != null:
+		hero_anchor.position.y = height_m + 0.13
 	if label_anchor != null:
-		label_anchor.position.y = height_m + 0.95
+		label_anchor.position.y = height_m + 2.35
 
 
 func _tint_pedestal(ped: Node3D, trim_col: Color) -> void:
@@ -159,9 +250,11 @@ func _tint_pedestal(ped: Node3D, trim_col: Color) -> void:
 	if top_ring != null:
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = trim_col
+		mat.metallic = 0.35
+		mat.roughness = 0.35
 		mat.emission_enabled = true
 		mat.emission = trim_col
-		mat.emission_energy_multiplier = 2.0
+		mat.emission_energy_multiplier = 1.6
 		top_ring.material_override = mat
 
 	var beam: MeshInstance3D = ped.get_node_or_null("SpotBeam") as MeshInstance3D
@@ -171,5 +264,5 @@ func _tint_pedestal(ped: Node3D, trim_col: Color) -> void:
 		beam_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		beam_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		beam_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		beam_mat.albedo_color = Color(trim_col.r, trim_col.g, trim_col.b, 0.14)
+		beam_mat.albedo_color = Color(trim_col.r, trim_col.g, trim_col.b, 0.12)
 		beam.material_override = beam_mat

@@ -5,12 +5,12 @@
 [ext_resource type="PackedScene" path="res://scenes/lobby/lobby_card.tscn" id="3_card"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.027451, 0.0431373, 0.0862745, 0.88)
+bg_color = Color(0.117647, 0.0823529, 0.164706, 0.9)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.133333, 0.827451, 0.933333, 0.8)
+border_color = Color(0.960784, 0.619608, 0.0431373, 0.88)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
@@ -21,12 +21,12 @@ content_margin_right = 14.0
 content_margin_bottom = 10.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
-bg_color = Color(0.0705882, 0.105882, 0.188235, 0.9)
+bg_color = Color(0.164706, 0.113725, 0.219608, 0.92)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.290196, 0.360784, 0.490196, 0.9)
+border_color = Color(0.572549, 0.25098, 0.054902, 0.9)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -38,6 +38,11 @@ content_margin_bottom = 5.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qrbox"]
 bg_color = Color(1, 1, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.960784, 0.619608, 0.0431373, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -86,25 +91,29 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -280.0
-offset_top = 18.0
-offset_right = 280.0
-offset_bottom = 86.0
+offset_left = -360.0
+offset_top = 14.0
+offset_right = 360.0
+offset_bottom = 90.0
 grow_horizontal = 2
 mouse_filter = 2
 
 [node name="Brand" type="Label" parent="LobbyCanvas/Root/TopTitle"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.133333, 0.827451, 0.933333, 1)
-theme_override_font_sizes/font_size = 34
-text = "PULSE STRIKE  //  CYBER HANGAR"
+theme_override_colors/font_color = Color(0.960784, 0.619608, 0.0431373, 1)
+theme_override_colors/font_outline_color = Color(0.117647, 0.0823529, 0.164706, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 38
+text = "MONSTER BASTION"
 horizontal_alignment = 1
 
 [node name="Sub" type="Label" parent="LobbyCanvas/Root/TopTitle"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.76, 0.84, 0.94, 0.9)
+theme_override_colors/font_color = Color(0.988235, 0.941176, 0.858824, 0.95)
+theme_override_colors/font_outline_color = Color(0.117647, 0.0823529, 0.164706, 1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 15
-text = "v3.0  ·  SHOOT ANY PANEL TO SELECT OR USE TV REMOTE"
+text = "v4.0  ·  SUNSET CASTLE COURTYARD  ·  SHOOT ANY BANNER OR USE TV D-PAD"
 horizontal_alignment = 1
 
 [node name="BottomBar" type="HBoxContainer" parent="LobbyCanvas/Root"]
@@ -114,9 +123,9 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 28.0
-offset_top = -172.0
+offset_top = -184.0
 offset_right = -28.0
-offset_bottom = -20.0
+offset_bottom = -32.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_constants/separation = 16
@@ -150,25 +159,25 @@ theme_override_constants/separation = 4
 
 [node name="ConnHeader" type="Label" parent="LobbyCanvas/Root/BottomBar/ConnPanel/HBox/InfoCol"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.909804, 0.47451, 0.976471, 1)
+theme_override_colors/font_color = Color(0.219608, 0.741176, 0.972549, 1)
 theme_override_font_sizes/font_size = 13
 text = "PHONE CONTROLLER LINK (UDP :8096)"
 
 [node name="RoomCodeValue" type="Label" parent="LobbyCanvas/Root/BottomBar/ConnPanel/HBox/InfoCol"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_colors/font_color = Color(0.960784, 0.619608, 0.0431373, 1)
 theme_override_font_sizes/font_size = 28
 text = "ROOM: PS42"
 
 [node name="IpValue" type="Label" parent="LobbyCanvas/Root/BottomBar/ConnPanel/HBox/InfoCol"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_colors/font_color = Color(0.988235, 0.941176, 0.858824, 1)
 theme_override_font_sizes/font_size = 18
 text = "HOST: 127.0.0.1:8095"
 
 [node name="UriValue" type="Label" parent="LobbyCanvas/Root/BottomBar/ConnPanel/HBox/InfoCol"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.78, 0.9, 0.9)
+theme_override_colors/font_color = Color(0.84, 0.76, 0.66, 0.92)
 theme_override_font_sizes/font_size = 12
 text = "pulsestrike://127.0.0.1:8095?room=PS42"
 text_overrun_behavior = 3
@@ -184,9 +193,9 @@ theme_override_constants/separation = 8
 
 [node name="PilotsHeader" type="Label" parent="LobbyCanvas/Root/BottomBar/PilotsPanel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.133333, 0.827451, 0.933333, 1)
+theme_override_colors/font_color = Color(0.862745, 0.14902, 0.14902, 1)
 theme_override_font_sizes/font_size = 14
-text = "CONNECTED PILOTS"
+text = "BASTION DEFENDERS (P1–P4)"
 
 [node name="Badges" type="GridContainer" parent="LobbyCanvas/Root/BottomBar/PilotsPanel/VBox"]
 layout_mode = 2
@@ -244,16 +253,34 @@ text = "P4 · WAITING"
 vertical_alignment = 1
 
 [node name="HintPanel" type="PanelContainer" parent="LobbyCanvas/Root/BottomBar"]
-custom_minimum_size = Vector2(210, 0)
+custom_minimum_size = Vector2(230, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="HintText" type="Label" parent="LobbyCanvas/Root/BottomBar/HintPanel"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
-theme_override_font_sizes/font_size = 15
-text = "AIM PHONE & SHOOT PANEL
+theme_override_colors/font_color = Color(0.960784, 0.619608, 0.0431373, 1)
+theme_override_font_sizes/font_size = 14
+text = "AIM PHONE & SHOOT BANNER
 TV D-PAD: LEFT/RIGHT + OK"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
+
+[node name="LaptopHint" type="Label" parent="LobbyCanvas/Root"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -26.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.992157, 0.92549, 0.784314, 0.95)
+theme_override_colors/font_outline_color = Color(0.117647, 0.0823529, 0.164706, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "LAPTOP: MOVE MOUSE TO AIM • LEFT CLICK TO SHOOT"
+horizontal_alignment = 1
+vertical_alignment = 1

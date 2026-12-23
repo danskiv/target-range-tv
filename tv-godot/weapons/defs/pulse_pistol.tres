@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_wdef")
 weapon_id = "pistol"
-display_name = "Pulse Pistol"
+display_name = "Flintlock Repeater"
 damage = 40
 pellets = 1
 weakpoint_mult = 1.5

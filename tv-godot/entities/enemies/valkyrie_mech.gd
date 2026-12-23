@@ -1,6 +1,7 @@
 class_name ValkyrieMech
 extends EnemyBase
-## Stage 1 Boss (1400 HP base): 2 phases (<50%), 3 weakpoints, rockets, ScoutDrone escorts.
+## Stage 1 Boss: DREAD NECRO-LORD (Skeleton_Mage.glb 2.2x, 1400 HP base).
+## 2 phases (<50%), 2 orbiting Rune Orbs + exposed Soul Core (2.0x), Fireballs, Wasp escorts.
 
 signal phase_changed(boss: ValkyrieMech, new_phase: int)
 signal part_destroyed(boss: ValkyrieMech, part_id: String)
@@ -8,6 +9,13 @@ signal rocket_launch_requested(from_pos: Vector3, target_pos: Vector3, speed_mps
 signal escort_summon_requested(spawn_pos: Vector3)
 
 const DEFAULT_DEF_PATH: String = "res://entities/defs/valkyrie_mech.tres"
+const MAGE_GLB_PATH: String = "res://assets/models/skeletons/Skeleton_Mage.glb"
+const ANIM_TAUNT: String = "Taunt"
+const ANIM_IDLE: String = "Idle"
+const ANIM_SHOOT: String = "Spellcast_Shoot"
+const ANIM_SUMMON: String = "Spellcast_Summon"
+const ANIM_DEATH: String = "Death_C_Skeletons"
+
 const BASE_POD_HP: int = 250
 const POD_BREAK_BONUS: int = 200
 const ROCKET_INTERVAL_P1_S: float = 3.2
@@ -25,10 +33,11 @@ var right_pod_max_hp: int = 250
 var _rocket_timer_s: float = 2.0
 var _escort_timer_s: float = 5.5
 var _barrage_timer_s: float = 4.5
+var _cast_anim_timer_s: float = 1.4
 
-var _chassis_mesh: MeshInstance3D = null
-var _left_pod_mesh: MeshInstance3D = null
-var _right_pod_mesh: MeshInstance3D = null
+var _left_orb_root: Node3D = null
+var _right_orb_root: Node3D = null
+var _crown_root: Node3D = null
 var _chest_door_mesh: MeshInstance3D = null
 var _chest_core_mesh: MeshInstance3D = null
 var _lock_ring_mesh: MeshInstance3D = null
@@ -52,15 +61,24 @@ func _on_setup_from_def(hp_scale: float) -> void:
 	_rocket_timer_s = 2.0
 	_escort_timer_s = 5.5
 	_barrage_timer_s = 4.5
+	_cast_anim_timer_s = 1.4
 	lock_on_active = false
 	lock_on_remaining_s = 0.0
 	lock_on_damage_accum = 0
+	play_anim(ANIM_TAUNT, false)
 	_sync_phase_visuals()
 
 
 func _on_tick_world(world_dt: float) -> void:
 	var spd: float = enemy_def.move_speed if enemy_def != null else 1.8
 	position.x = spawn_origin.x + sin(age_world_s * spd * 0.55) * 3.2
+
+	if _cast_anim_timer_s > 0.0:
+		_cast_anim_timer_s = maxf(0.0, _cast_anim_timer_s - world_dt)
+		if _cast_anim_timer_s <= 0.0:
+			play_anim(ANIM_IDLE, true)
+
+	_animate_arcane_parts(world_dt)
 
 	_rocket_timer_s -= world_dt
 	if _rocket_timer_s <= 0.0:
@@ -74,6 +92,8 @@ func _on_tick_world(world_dt: float) -> void:
 	_escort_timer_s -= world_dt
 	if _escort_timer_s <= 0.0:
 		_escort_timer_s = ESCORT_INTERVAL_S
+		_cast_anim_timer_s = 1.15
+		play_anim(ANIM_SUMMON, false)
 		escort_summon_requested.emit(global_position + Vector3(-4.5, 3.8, 3.5))
 
 	if phase == 2:
@@ -173,14 +193,14 @@ func _apply_damage_to_part(damage: int, part_id: String, _is_crit: bool) -> int:
 		left_pod_hp = maxi(0, left_pod_hp - damage)
 		if left_pod_hp == 0:
 			part_destroyed.emit(self, "left_pod")
-			if _left_pod_mesh != null:
-				_left_pod_mesh.visible = false
+			if _left_orb_root != null:
+				_left_orb_root.visible = false
 	elif part_id == "right_pod" and right_pod_hp > 0:
 		right_pod_hp = maxi(0, right_pod_hp - damage)
 		if right_pod_hp == 0:
 			part_destroyed.emit(self, "right_pod")
-			if _right_pod_mesh != null:
-				_right_pod_mesh.visible = false
+			if _right_orb_root != null:
+				_right_orb_root.visible = false
 
 	if phase == 1 and hp > 0 and hp * 2 < max_hp:
 		phase = 2
@@ -191,11 +211,18 @@ func _apply_damage_to_part(damage: int, part_id: String, _is_crit: bool) -> int:
 	return dealt
 
 
+func _on_killed(_killer_id: String) -> void:
+	play_anim(ANIM_DEATH, false)
+	_sync_phase_visuals()
+
+
 func _on_lock_on_interrupted() -> void:
 	_update_lock_ring_visual()
 
 
 func _fire_rocket_salvo(count: int) -> void:
+	_cast_anim_timer_s = 1.05
+	play_anim(ANIM_SHOOT, false)
 	for i: int in range(count):
 		var offset_x: float = 0.0 if count == 1 else (-2.1 if i == 0 else 2.1)
 		var from_pos: Vector3 = global_position + Vector3(offset_x, 2.9, 1.0)
@@ -203,13 +230,26 @@ func _fire_rocket_salvo(count: int) -> void:
 		rocket_launch_requested.emit(from_pos, target_pos, 6.8 if phase == 1 else 7.6)
 
 
+func _animate_arcane_parts(world_dt: float) -> void:
+	var bob: float = sin(age_world_s * 3.2) * 0.18
+	if _left_orb_root != null and _left_orb_root.visible:
+		_left_orb_root.position.y = 2.85 + bob
+		_left_orb_root.rotate_y(world_dt * 2.6)
+	if _right_orb_root != null and _right_orb_root.visible:
+		_right_orb_root.position.y = 2.85 - bob
+		_right_orb_root.rotate_y(-world_dt * 2.6)
+	if _crown_root != null:
+		_crown_root.position.y = 5.45 + bob * 0.6
+		_crown_root.rotate_y(world_dt * 1.8)
+
+
 func _sync_phase_visuals() -> void:
-	if _left_pod_mesh != null:
-		_left_pod_mesh.visible = alive and left_pod_hp > 0
-	if _right_pod_mesh != null:
-		_right_pod_mesh.visible = alive and right_pod_hp > 0
+	if _left_orb_root != null:
+		_left_orb_root.visible = alive and left_pod_hp > 0
+	if _right_orb_root != null:
+		_right_orb_root.visible = alive and right_pod_hp > 0
 	if _chest_door_mesh != null:
-		_chest_door_mesh.visible = not chest_exposed
+		_chest_door_mesh.visible = alive and not chest_exposed
 	if _chest_core_mesh != null:
 		_chest_core_mesh.visible = chest_exposed and alive
 	_update_lock_ring_visual()
@@ -228,53 +268,80 @@ func _update_lock_ring_visual() -> void:
 
 
 func _build_visuals() -> void:
-	if _chassis_mesh != null:
+	if _model_root != null or _left_orb_root != null:
 		return
-	var hull_mat: Material = _load_shared_material(MAT_DARK_HULL_PATH, Color(0.06, 0.09, 0.16))
-	var trim_mat: Material = _load_shared_material(MAT_METALLIC_TRIM_PATH, Color(0.2, 0.28, 0.4))
-	var mag_mat: Material = _load_shared_material(MAT_EMISSIVE_MAGENTA_PATH, Color(0.91, 0.47, 0.98))
+	var mage: Node3D = _load_glb_model(
+		MAGE_GLB_PATH,
+		Vector3(2.2, 2.2, 2.2),
+		Vector3.ZERO,
+		Vector3.ZERO,
+		true
+	)
+	if mage != null:
+		play_anim(ANIM_TAUNT, false)
+	else:
+		var hull_mat: Material = _load_shared_material(MAT_DARK_HULL_PATH, Color(0.1, 0.08, 0.18))
+		var chassis := MeshInstance3D.new()
+		chassis.name = "FallbackNecroLord"
+		var chassis_box := BoxMesh.new()
+		chassis_box.size = Vector3(2.8, 4.4, 2.0)
+		chassis.mesh = chassis_box
+		chassis.position = Vector3(0.0, 2.2, 0.0)
+		chassis.material_override = hull_mat
+		add_child(chassis)
+		_register_flash_mesh(chassis)
+
+	var mag_mat: Material = _load_shared_material(MAT_EMISSIVE_MAGENTA_PATH, Color(0.75, 0.25, 0.98))
 	var amber_mat: Material = _load_shared_material(MAT_EMISSIVE_AMBER_PATH, Color(0.98, 0.75, 0.14))
 
-	_chassis_mesh = MeshInstance3D.new()
-	_chassis_mesh.name = "BossChassis"
-	var chassis_box := BoxMesh.new()
-	chassis_box.size = Vector3(3.2, 4.2, 2.1)
-	_chassis_mesh.mesh = chassis_box
-	_chassis_mesh.position = Vector3(0.0, 2.2, 0.0)
-	_chassis_mesh.material_override = hull_mat
-	add_child(_chassis_mesh)
-	_register_flash_mesh(_chassis_mesh)
+	_left_orb_root = _build_rune_orb("LeftRuneOrb", Vector3(-2.35, 2.85, 0.4), mag_mat)
+	_right_orb_root = _build_rune_orb("RightRuneOrb", Vector3(2.35, 2.85, 0.4), mag_mat)
 
-	_left_pod_mesh = MeshInstance3D.new()
-	_left_pod_mesh.name = "LeftPod"
-	var pod_box := BoxMesh.new()
-	pod_box.size = Vector3(1.1, 1.1, 1.2)
-	_left_pod_mesh.mesh = pod_box
-	_left_pod_mesh.position = Vector3(-2.35, 2.85, 0.4)
-	_left_pod_mesh.material_override = mag_mat
-	add_child(_left_pod_mesh)
-	_register_flash_mesh(_left_pod_mesh)
-
-	_right_pod_mesh = MeshInstance3D.new()
-	_right_pod_mesh.name = "RightPod"
-	_right_pod_mesh.mesh = pod_box
-	_right_pod_mesh.position = Vector3(2.35, 2.85, 0.4)
-	_right_pod_mesh.material_override = mag_mat
-	add_child(_right_pod_mesh)
-	_register_flash_mesh(_right_pod_mesh)
+	_crown_root = Node3D.new()
+	_crown_root.name = "PurpleFireCrown"
+	_crown_root.position = Vector3(0.0, 5.45, 0.0)
+	var crown_ring := MeshInstance3D.new()
+	var c_torus := TorusMesh.new()
+	c_torus.inner_radius = 0.78
+	c_torus.outer_radius = 0.96
+	c_torus.rings = 14
+	c_torus.ring_segments = 6
+	crown_ring.mesh = c_torus
+	crown_ring.material_override = mag_mat
+	crown_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_crown_root.add_child(crown_ring)
+	for i: int in range(6):
+		var ang: float = TAU * float(i) / 6.0
+		var spike := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.03
+		cone.bottom_radius = 0.18
+		cone.height = 0.55
+		spike.mesh = cone
+		spike.position = Vector3(cos(ang) * 0.86, 0.25, sin(ang) * 0.86)
+		spike.material_override = mag_mat
+		spike.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_crown_root.add_child(spike)
+	add_child(_crown_root)
 
 	_chest_door_mesh = MeshInstance3D.new()
-	_chest_door_mesh.name = "ChestArmor"
+	_chest_door_mesh.name = "BoneWardArmor"
 	var door_box := BoxMesh.new()
-	door_box.size = Vector3(1.5, 1.4, 0.35)
+	door_box.size = Vector3(1.35, 1.25, 0.24)
 	_chest_door_mesh.mesh = door_box
 	_chest_door_mesh.position = Vector3(0.0, 2.2, 1.1)
-	_chest_door_mesh.material_override = trim_mat
+	var ward_mat := StandardMaterial3D.new()
+	ward_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ward_mat.albedo_color = Color(0.45, 0.14, 0.72, 0.55)
+	ward_mat.emission_enabled = true
+	ward_mat.emission = Color(0.58, 0.22, 0.92, 1.0)
+	ward_mat.emission_energy_multiplier = 1.4
+	_chest_door_mesh.material_override = ward_mat
+	_chest_door_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_chest_door_mesh)
-	_register_flash_mesh(_chest_door_mesh)
 
 	_chest_core_mesh = MeshInstance3D.new()
-	_chest_core_mesh.name = "ChestCore"
+	_chest_core_mesh.name = "SkullSoulCore"
 	var core_sphere := SphereMesh.new()
 	core_sphere.radius = 0.65
 	core_sphere.height = 1.3
@@ -309,3 +376,36 @@ func _build_visuals() -> void:
 	_create_hitbox("LeftPodWP", 0.72, Vector3(-2.35, 2.85, 0.4), "weakpoint", "left_pod")
 	_create_hitbox("RightPodWP", 0.72, Vector3(2.35, 2.85, 0.4), "weakpoint", "right_pod")
 	_create_hitbox("ChestCoreWP", 0.78, Vector3(0.0, 2.2, 0.95), "weakpoint", "chest_core")
+
+
+func _build_rune_orb(orb_name: String, pos: Vector3, mat: Material) -> Node3D:
+	var root_n := Node3D.new()
+	root_n.name = orb_name
+	root_n.position = pos
+
+	var orb := MeshInstance3D.new()
+	var sph := SphereMesh.new()
+	sph.radius = 0.56
+	sph.height = 1.12
+	sph.radial_segments = 10
+	sph.rings = 5
+	orb.mesh = sph
+	orb.material_override = mat
+	orb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root_n.add_child(orb)
+	_register_flash_mesh(orb)
+
+	var ring := MeshInstance3D.new()
+	var tor := TorusMesh.new()
+	tor.inner_radius = 0.72
+	tor.outer_radius = 0.84
+	tor.rings = 14
+	tor.ring_segments = 6
+	ring.mesh = tor
+	ring.rotation_degrees = Vector3(65.0, 0.0, 0.0)
+	ring.material_override = mat
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root_n.add_child(ring)
+
+	add_child(root_n)
+	return root_n

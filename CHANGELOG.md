@@ -1,6 +1,21 @@
-# CHANGELOG — PULSE STRIKE (sebelumnya Range Shooter / Target Range TV)
+# CHANGELOG — MONSTER BASTION (sebelumnya PULSE STRIKE / Target Range TV)
 
 Format berdasarkan [Keep a Changelog](https://keepachangelog.com/). Versi mengikuti SemVer.
+
+## [v4.0.0-alpha] — 2026-12-23
+### Added
+- **Rebrand Total ke MONSTER BASTION v4.0 (Sunset Castle Fantasy Arcade)**:
+  - **Godot Host (`tv-godot/`)**: Judul aplikasi `MONSTER BASTION` (`4.0.0-alpha`), warna clear twilight `#1B1325` (`Color(0.105882, 0.0745098, 0.145098, 1)`), preset ekspor Android (`dist/MonsterBastionTV-v4.0-alpha.apk`) serta preset baru **`Linux ARM64`** (`dist/MonsterBastion-linux-arm64`) untuk bermain langsung di desktop/laptop.
+  - **Konsep Gameplay v4.0**: Latar **Sunset Castle** dengan model 3D beranimasi **KayKit Dungeon Remastered & KayKit/Quaternius CC0** (`tv-godot/assets/models/`), mekanik **Splitting Slime**, **Frost & Fire Traps**, mode Co-op **Siege Defense** (`operation`), serta mode Versus **Goblin Carnival** (`party_blitz`) dengan kontrol **Mouse & Keyboard** maupun **1–4 HP Motion Controller**.
+- **Rebrand Mobile Controller (`controller-android/` — `Monster Bastion Controller`)**:
+  - Label AndroidManifest menjadi `Monster Bastion Controller` (`versionCode 400`, `versionName "4.0.0-alpha"`) dengan tetap mempertahankan package `com.danskiv.pulsestrike` dan 100% kontrak Protocol v3 (14/14 unit test JVM lulus).
+  - Palet fantasi hangat pada `TacticalGunActivity.kt`: background `#1A1228`, card `#261C38`, aksen emas obor `#F59E0B`, crimson `#EF4444`, dan es sihir `#38BDF8` (dengan tetap memakai warna slot `P1..P4` dari `WELCOME.color_hex`).
+  - Judul discovery `MONSTER BASTION` (`FANTASY ARCADE MOTION CONTROLLER`), tombol senjata **`FLINTLOCK`** (`pistol`), **`BLUNDER`** (`shotgun`), **`CROSSBOW`** (`smg`), **`BALLISTA`** (`rail`), HUD **`GATE HP`**, dan tombol overdrive **`TIME FREEZE`**.
+- **Build Pipeline (`tools/build_all.sh`)**:
+  - Nama output artefak diperbarui ke `dist/MonsterBastionTV-v4.0-alpha.apk` dan `dist/MonsterBastionController-v4.0-alpha.apk`, ditambah opsi `--linux` / `EXPORT_LINUX=1` untuk mengekspor `dist/MonsterBastion-linux-arm64`.
+
+### Changed
+- `README.md`, `CHANGELOG.md`, dan `AGENTS.md` disinkronkan ke **MONSTER BASTION v4.0-alpha**.
 
 ## [v3.0.0-alpha] — 2026-12-23
 ### Added

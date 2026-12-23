@@ -93,19 +93,20 @@ static func _setup_operation_audit_state(main_node: Node) -> void:
 	if active_mode is OperationMode:
 		var op: OperationMode = active_mode as OperationMode
 		op.clear_entities()
-		var boss: EnemyBase = op.spawn_enemy("valkyrie_mech", Vector3(0.0, 0.45, -17.0), 1.0)
-		var drone1: EnemyBase = op.spawn_enemy("scout_drone", Vector3(-5.0, 3.6, -10.5), 1.0)
-		var drone2: EnemyBase = op.spawn_enemy("scout_drone", Vector3(5.2, 3.8, -10.2), 1.0)
-		op.spawn_enemy("cover_striker", Vector3(-1.9, 0.0, -13.2), 1.0)
+		var boss: EnemyBase = op.spawn_enemy("valkyrie_mech", Vector3(0.0, 0.45, -17.5), 1.0)
+		var wasp: EnemyBase = op.spawn_enemy("scout_drone", Vector3(-5.0, 3.6, -10.5), 1.0)
+		op.spawn_enemy("aegis_heavy", Vector3(4.2, 0.0, -11.5), 1.0)
+		var slime: EnemyBase = op.spawn_enemy("splitting_slime", Vector3(-2.6, 0.0, -10.2), 1.0)
+		op.spawn_enemy("frost_trap", Vector3(1.5, 1.35, -10.8), 1.0)
 		op.tick_mode(0.15, 0.15)
 
-		var boss_pos: Vector3 = boss.get_body_world_pos() if boss != null else Vector3(0, 2.5, -20)
-		var d1_pos: Vector3 = drone1.get_body_world_pos() if drone1 != null else Vector3(-5, 3.6, -10)
-		var d2_pos: Vector3 = drone2.get_body_world_pos() if drone2 != null else Vector3(5, 3.8, -10)
+		var boss_pos: Vector3 = boss.get_body_world_pos() if boss != null else Vector3(0, 2.5, -17.5)
+		var d1_pos: Vector3 = wasp.get_body_world_pos() if wasp != null else Vector3(-5, 3.6, -10.5)
+		var sl_pos: Vector3 = slime.get_body_world_pos() if slime != null else Vector3(-2.6, 0.8, -10.2)
 
 		if main_node.has_method("spawn_audit_vfx"):
 			main_node.call("spawn_audit_vfx", "P1", d1_pos, Color("#22D3EE"))
-			main_node.call("spawn_audit_vfx", "P2", d2_pos, Color("#E879F9"))
+			main_node.call("spawn_audit_vfx", "P2", sl_pos, Color("#E879F9"))
 			main_node.call("spawn_audit_vfx", "P4", boss_pos, Color("#FBBF24"))
 
 		var crosshair: CrosshairLayer = main_node.get("crosshair_layer") as CrosshairLayer

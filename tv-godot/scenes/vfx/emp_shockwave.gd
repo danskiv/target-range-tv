@@ -1,6 +1,6 @@
 class_name EmpShockwave
 extends Node3D
-## Expanding additive neon torus + core sphere flash over 0.45s.
+## Expanding additive arcane-fire rune ring + core flash over 0.45s.
 
 signal finished(shockwave: EmpShockwave)
 
@@ -11,7 +11,7 @@ var _active: bool = false
 var _elapsed: float = 0.0
 var _duration: float = 0.45
 var _max_radius: float = 4.0
-var _base_color: Color = Color(0.133, 0.827, 0.933, 1.0)
+var _base_color: Color = Color(0.961, 0.620, 0.043, 1.0)
 
 var _ring_mesh: MeshInstance3D
 var _core_mesh: MeshInstance3D
@@ -42,27 +42,31 @@ func _process(delta: float) -> void:
 
 	_ring_mesh.scale = Vector3(r, 1.0, r)
 	_core_mesh.scale = Vector3.ONE * lerpf(0.4, _max_radius * 0.65, ease_out)
-	_ring_mat.albedo_color = Color(_base_color.r, _base_color.g, _base_color.b, ring_alpha)
-	_core_mat.albedo_color = Color(1.0, 1.0, 1.0, core_alpha * 0.65)
+	_ring_mat.albedo_color = Color(
+		_base_color.r * 1.4, _base_color.g * 1.4, _base_color.b * 1.4, ring_alpha
+	)
+	_core_mat.albedo_color = Color(1.0, 0.92, 0.72, core_alpha * 0.7)
 
 
 func trigger(
 	world_pos: Vector3,
-	color: Color = Color(0.133, 0.827, 0.933, 1.0),
+	color: Color = Color(0.961, 0.620, 0.043, 1.0),
 	max_radius: float = -1.0,
 	duration: float = -1.0
 ) -> void:
 	_ensure_meshes()
 	global_position = world_pos
-	_base_color = color
+	_base_color = color.lerp(Color(0.961, 0.620, 0.043, 1.0), 0.25)
 	_max_radius = max_radius if max_radius > 0.0 else default_radius
 	_duration = duration if duration > 0.0 else default_duration
 	_elapsed = 0.0
 	_active = true
 	_ring_mesh.scale = Vector3(0.25, 1.0, 0.25)
 	_core_mesh.scale = Vector3.ONE * 0.4
-	_ring_mat.albedo_color = Color(color.r, color.g, color.b, 0.95)
-	_core_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.65)
+	_ring_mat.albedo_color = Color(
+		_base_color.r * 1.4, _base_color.g * 1.4, _base_color.b * 1.4, 0.95
+	)
+	_core_mat.albedo_color = Color(1.0, 0.92, 0.72, 0.7)
 	visible = true
 	set_process(true)
 
@@ -81,7 +85,7 @@ func _ensure_meshes() -> void:
 			_ring_mesh.name = "ShockRing"
 			add_child(_ring_mesh)
 		if _ring_mesh.mesh == null:
-			var torus: TorusMesh = TorusMesh.new()
+			var torus := TorusMesh.new()
 			torus.inner_radius = 0.85
 			torus.outer_radius = 1.0
 			torus.rings = 20
@@ -96,7 +100,7 @@ func _ensure_meshes() -> void:
 			_core_mesh.name = "FlashSphere"
 			add_child(_core_mesh)
 		if _core_mesh.mesh == null:
-			var sphere: SphereMesh = SphereMesh.new()
+			var sphere := SphereMesh.new()
 			sphere.radius = 1.0
 			sphere.height = 2.0
 			sphere.radial_segments = 14

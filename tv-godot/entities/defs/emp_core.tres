@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_edef")
 enemy_id = "emp_core"
-display_name = "EMP Core"
+display_name = "Arcane Trap"
 base_hp = 35
 score_value = 150
 weakpoint_mult = 1.5

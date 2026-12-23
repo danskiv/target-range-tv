@@ -1,14 +1,14 @@
 class_name CrosshairLayer
 extends CanvasLayer
-## Dynamic 4-player neon reticles (weapon-shaped, bloom, hitmarker, reload arc)
+## Dynamic 4-player fantasy reticles (weapon-shaped, bloom, hitmarker, reload arc)
 ## plus a pre-warmed pool of 32 floating damage/score Labels (Layer 50).
 
 const PLAYER_IDS: Array[String] = ["P1", "P2", "P3", "P4"]
 const PLAYER_COLORS: Dictionary = {
-	"P1": Color(0.133, 0.827, 0.933, 1.0),
+	"P1": Color(0.220, 0.741, 0.973, 1.0),
 	"P2": Color(0.910, 0.475, 0.976, 1.0),
 	"P3": Color(0.290, 0.871, 0.502, 1.0),
-	"P4": Color(0.984, 0.749, 0.141, 1.0),
+	"P4": Color(0.961, 0.620, 0.043, 1.0),
 }
 const FLOAT_POOL_SIZE: int = 32
 
@@ -33,7 +33,7 @@ func _process(delta: float) -> void:
 	var real_dt: float = clampf(delta, 0.0, 0.1)
 	_sync_from_game_manager()
 
-	for pid in PLAYER_IDS:
+	for pid: String in PLAYER_IDS:
 		var st: Dictionary = _reticles[pid]
 		st["bloom"] = maxf(0.0, float(st["bloom"]) - real_dt * 5.2)
 		st["hit_timer"] = maxf(0.0, float(st["hit_timer"]) - real_dt)
@@ -101,7 +101,7 @@ func spawn_floating_text(
 	var chosen_idx: int = -1
 	var oldest_age: float = -1.0
 	var oldest_idx: int = 0
-	for i in range(_float_pool.size()):
+	for i: int in range(_float_pool.size()):
 		var entry: Dictionary = _float_pool[i]
 		if not bool(entry["active"]):
 			chosen_idx = i
@@ -129,7 +129,7 @@ func spawn_floating_text(
 
 
 func _init_reticles() -> void:
-	for pid in PLAYER_IDS:
+	for pid: String in PLAYER_IDS:
 		_reticles[pid] = {
 			"connected": false,
 			"aim_norm": Vector2(0.5, 0.5),
@@ -146,14 +146,14 @@ func _init_floating_pool() -> void:
 	_float_pool.clear()
 	if float_container == null:
 		return
-	for i in range(FLOAT_POOL_SIZE):
-		var lbl: Label = Label.new()
+	for i: int in range(FLOAT_POOL_SIZE):
+		var lbl := Label.new()
 		lbl.name = "FloatLabel_%d" % i
 		lbl.visible = false
 		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.08, 1.0))
-		lbl.add_theme_constant_override("outline_size", 6)
+		lbl.add_theme_color_override("font_outline_color", Color(0.118, 0.082, 0.165, 1.0))
+		lbl.add_theme_constant_override("outline_size", 7)
 		lbl.add_theme_font_size_override("font_size", 20)
 		float_container.add_child(lbl)
 		_float_pool.append({
@@ -168,7 +168,7 @@ func _init_floating_pool() -> void:
 
 
 func _update_floating_pool(real_dt: float) -> void:
-	for slot in _float_pool:
+	for slot: Dictionary in _float_pool:
 		if not bool(slot["active"]):
 			continue
 		var age: float = float(slot["age"]) + real_dt
@@ -218,7 +218,8 @@ func _on_reticle_draw() -> void:
 		return
 	var vp_size: Vector2 = reticle_canvas.size
 	var font: Font = ThemeDB.fallback_font
-	for pid in PLAYER_IDS:
+	var dark_ring := Color(0.118, 0.082, 0.165, 0.85)
+	for pid: String in PLAYER_IDS:
 		var st: Dictionary = _reticles[pid]
 		if not bool(st["connected"]):
 			continue
@@ -227,18 +228,18 @@ func _on_reticle_draw() -> void:
 		var col: Color = PLAYER_COLORS[pid]
 		var weapon: String = str(st["weapon"])
 		var bloom: float = float(st["bloom"])
-		_draw_weapon_reticle(pos, col, weapon, bloom)
+		_draw_weapon_reticle(pos, col, dark_ring, weapon, bloom)
 
 		if bool(st["reloading"]):
 			var prog: float = float(st["reload_progress"])
 			reticle_canvas.draw_arc(
-				pos, 26.0, -PI * 0.5, -PI * 0.5 + TAU * prog, 24, Color.WHITE, 3.0, true
+				pos, 26.0, -PI * 0.5, -PI * 0.5 + TAU * prog, 24, Color(0.99, 0.94, 0.84), 3.0, true
 			)
 
 		var hit_t: float = float(st["hit_timer"])
 		if hit_t > 0.0:
 			var is_crit: bool = bool(st["hit_crit"])
-			var h_col: Color = Color(0.984, 0.749, 0.141, 1.0) if is_crit else Color.WHITE
+			var h_col: Color = Color(0.961, 0.620, 0.043, 1.0) if is_crit else Color.WHITE
 			var d_in: float = 6.0
 			var d_out: float = 16.0 if is_crit else 12.0
 			var w: float = 3.0 if is_crit else 2.2
@@ -257,44 +258,70 @@ func _on_reticle_draw() -> void:
 
 		if font != null:
 			reticle_canvas.draw_string(
-				font, pos + Vector2(18.0, -14.0), pid, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col
+				font, pos + Vector2(19.0, -13.0), pid, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, dark_ring
+			)
+			reticle_canvas.draw_string(
+				font, pos + Vector2(18.0, -14.0), pid, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col
 			)
 
 
-func _draw_weapon_reticle(pos: Vector2, col: Color, weapon: String, bloom: float) -> void:
+func _draw_weapon_reticle(
+	pos: Vector2,
+	col: Color,
+	shadow_col: Color,
+	weapon: String,
+	bloom: float
+) -> void:
 	var spread: float = bloom * 10.0
 	match weapon:
 		"shotgun":
+			# Blunderbuss scatter ring
 			var r: float = 18.0 + spread * 1.2
+			reticle_canvas.draw_arc(pos, r, 0.0, TAU, 24, shadow_col, 4.0, true)
 			reticle_canvas.draw_arc(pos, r, 0.0, TAU, 24, col, 2.2, true)
-			for dir in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+			for dir: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 				var d: Vector2 = dir.normalized()
 				reticle_canvas.draw_line(pos + d * (r - 3.0), pos + d * (r + 5.0), col, 2.4, true)
-			reticle_canvas.draw_circle(pos, 2.5, col)
+			reticle_canvas.draw_circle(pos, 2.6, col)
 		"smg":
-			var r: float = 11.0 + spread
-			reticle_canvas.draw_line(pos + Vector2(0, -r), pos + Vector2(r, 0), col, 2.0, true)
-			reticle_canvas.draw_line(pos + Vector2(r, 0), pos + Vector2(0, r), col, 2.0, true)
-			reticle_canvas.draw_line(pos + Vector2(0, r), pos + Vector2(-r, 0), col, 2.0, true)
-			reticle_canvas.draw_line(pos + Vector2(-r, 0), pos + Vector2(0, -r), col, 2.0, true)
-			reticle_canvas.draw_circle(pos, 2.2, Color.WHITE)
+			# Crossbow diamond sight
+			var r: float = 11.5 + spread
+			reticle_canvas.draw_line(pos + Vector2(0, -r), pos + Vector2(r, 0), col, 2.2, true)
+			reticle_canvas.draw_line(pos + Vector2(r, 0), pos + Vector2(0, r), col, 2.2, true)
+			reticle_canvas.draw_line(pos + Vector2(0, r), pos + Vector2(-r, 0), col, 2.2, true)
+			reticle_canvas.draw_line(pos + Vector2(-r, 0), pos + Vector2(0, -r), col, 2.2, true)
+			reticle_canvas.draw_circle(pos, 2.4, Color(1.0, 0.96, 0.85, 1.0))
 		"rail":
+			# Arcane Ballista scope
 			var r: float = 13.0 + spread * 0.6
+			reticle_canvas.draw_arc(pos, r, 0.0, TAU, 28, shadow_col, 3.8, true)
 			reticle_canvas.draw_arc(pos, r, 0.0, TAU, 28, col, 2.0, true)
 			reticle_canvas.draw_line(pos + Vector2(-r - 12.0, 0), pos + Vector2(-4.0, 0), col, 2.0, true)
 			reticle_canvas.draw_line(pos + Vector2(4.0, 0), pos + Vector2(r + 12.0, 0), col, 2.0, true)
 			reticle_canvas.draw_line(pos + Vector2(0, -r - 12.0), pos + Vector2(0, -4.0), col, 2.0, true)
 			reticle_canvas.draw_line(pos + Vector2(0, 4.0), pos + Vector2(0, r + 12.0), col, 2.0, true)
-			reticle_canvas.draw_circle(pos, 2.5, Color.WHITE)
+			reticle_canvas.draw_circle(pos, 2.6, Color(1.0, 0.96, 0.85, 1.0))
 		_:
-			# Pistol default: 4-tick tactical crosshair + center dot
+			# Flintlock default iron-sight crosshair
 			var r_in: float = 7.0 + spread
 			var r_out: float = 16.0 + spread
+			reticle_canvas.draw_line(
+				pos + Vector2(-r_out, 0), pos + Vector2(-r_in, 0), shadow_col, 4.0, true
+			)
+			reticle_canvas.draw_line(
+				pos + Vector2(r_in, 0), pos + Vector2(r_out, 0), shadow_col, 4.0, true
+			)
+			reticle_canvas.draw_line(
+				pos + Vector2(0, -r_out), pos + Vector2(0, -r_in), shadow_col, 4.0, true
+			)
+			reticle_canvas.draw_line(
+				pos + Vector2(0, r_in), pos + Vector2(0, r_out), shadow_col, 4.0, true
+			)
 			reticle_canvas.draw_line(pos + Vector2(-r_out, 0), pos + Vector2(-r_in, 0), col, 2.4, true)
 			reticle_canvas.draw_line(pos + Vector2(r_in, 0), pos + Vector2(r_out, 0), col, 2.4, true)
 			reticle_canvas.draw_line(pos + Vector2(0, -r_out), pos + Vector2(0, -r_in), col, 2.4, true)
 			reticle_canvas.draw_line(pos + Vector2(0, r_in), pos + Vector2(0, r_out), col, 2.4, true)
-			reticle_canvas.draw_circle(pos, 2.6, Color.WHITE)
+			reticle_canvas.draw_circle(pos, 2.6, Color(1.0, 0.96, 0.85, 1.0))
 
 
 func _sync_from_game_manager() -> void:
@@ -311,7 +338,7 @@ func _sync_from_game_manager() -> void:
 	if not (players_v is Dictionary):
 		return
 	var players: Dictionary = players_v as Dictionary
-	for pid in PLAYER_IDS:
+	for pid: String in PLAYER_IDS:
 		var slot: Variant = players.get(pid, null)
 		if slot == null:
 			_reticles[pid]["connected"] = false

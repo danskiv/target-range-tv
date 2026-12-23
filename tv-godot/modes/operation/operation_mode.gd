@@ -2,12 +2,16 @@ class_name OperationMode
 extends GameModeBase
 ## Mode 1: Operation Stage 1 "Cyber Hangar" co-op campaign with Valkyrie Boss.
 
+const TRAP_SCRIPT: GDScript = preload("res://entities/enemies/emp_core.gd")
 const ENEMY_SCRIPTS: Dictionary = {
 	"scout_drone": preload("res://entities/enemies/scout_drone.gd"),
 	"cover_striker": preload("res://entities/enemies/cover_striker.gd"),
 	"aegis_heavy": preload("res://entities/enemies/aegis_heavy.gd"),
-	"emp_core": preload("res://entities/enemies/emp_core.gd"),
+	"emp_core": TRAP_SCRIPT,
+	"frost_trap": TRAP_SCRIPT,
+	"fire_trap": TRAP_SCRIPT,
 	"decoy_bot": preload("res://entities/enemies/decoy_bot.gd"),
+	"splitting_slime": preload("res://entities/enemies/splitting_slime.gd"),
 	"valkyrie_mech": preload("res://entities/enemies/valkyrie_mech.gd"),
 }
 
@@ -98,7 +102,7 @@ func start_mode(config: Dictionary = {}) -> void:
 			"res://assets/audio/bgm_combat.ogg"
 		)
 	announcement_requested.emit(
-		"OPERATION: CYBER HANGAR", "WAVE 1 — OUTER BREACH", 2.5, Color("#22D3EE")
+		"SIEGE DEFENSE: CASTLE GATE", "WAVE 1 — SLIME & SWARM BREACH", 2.5, Color("#22D3EE")
 	)
 
 
@@ -167,8 +171,12 @@ func spawn_enemy(enemy_id: String, pos: Vector3, hp_scale_override: float = -1.0
 		hp_scale_override if hp_scale_override > 0.0 else wave_director.get_hp_multiplier()
 	)
 	enemy.setup_from_def(enemy.enemy_def, scale_val)
-	if enemy_id == "emp_core":
-		pos.y = maxf(pos.y, 1.55)
+	if enemy_id == "frost_trap":
+		(enemy as EmpCore).set_trap_kind("frost")
+		pos.y = maxf(pos.y, 1.35)
+	elif enemy_id == "fire_trap" or enemy_id == "emp_core":
+		(enemy as EmpCore).set_trap_kind("fire")
+		pos.y = maxf(pos.y, 1.15)
 	enemy.set_spawn_origin(pos)
 	_connect_enemy_signals(enemy)
 	add_child(enemy)
@@ -176,6 +184,26 @@ func spawn_enemy(enemy_id: String, pos: Vector3, hp_scale_override: float = -1.0
 	if enemy is ValkyrieMech:
 		boss_ref = enemy as ValkyrieMech
 	return enemy
+
+
+func spawn_mini_slime(
+	pos: Vector3,
+	slime_color: Color,
+	push_dir_x: float,
+	hp_scale_override: float = -1.0
+) -> SplittingSlime:
+	var script_res: GDScript = ENEMY_SCRIPTS["splitting_slime"] as GDScript
+	var mini: SplittingSlime = script_res.new() as SplittingSlime
+	var scale_val: float = (
+		hp_scale_override if hp_scale_override > 0.0 else wave_director.get_hp_multiplier()
+	)
+	mini.setup_from_def(mini.enemy_def, scale_val)
+	mini.setup_as_mini(slime_color, push_dir_x, scale_val)
+	mini.set_spawn_origin(pos)
+	_connect_enemy_signals(mini)
+	add_child(mini)
+	active_enemies.append(mini)
+	return mini
 
 
 func spawn_rocket(
@@ -488,6 +516,8 @@ func _connect_enemy_signals(enemy: EnemyBase) -> void:
 		(enemy as EmpCore).detonated.connect(_on_emp_detonated)
 	elif enemy is DecoyBot:
 		(enemy as DecoyBot).decoy_penalized.connect(_on_decoy_penalized)
+	elif enemy is SplittingSlime:
+		(enemy as SplittingSlime).split_requested.connect(_on_slime_split_requested)
 	elif enemy is ValkyrieMech:
 		var boss: ValkyrieMech = enemy as ValkyrieMech
 		boss.phase_changed.connect(_on_boss_phase_changed)
@@ -537,14 +567,28 @@ func _on_emp_detonated(
 	_stun_s: float,
 	killer_id: String
 ) -> void:
-	vfx_shockwave_requested.emit(center, Color("#22D3EE"), radius_m)
+	var is_frost: bool = core.trap_kind == "frost"
+	var wave_col: Color = Color("#38BDF8") if is_frost else Color("#F97316")
+	vfx_shockwave_requested.emit(center, wave_col, radius_m)
 	_play_sfx("sfx_emp_blast")
-	camera_trauma_requested.emit(0.45)
+	camera_trauma_requested.emit(0.35 if is_frost else 0.5)
+	if is_frost:
+		floating_text_requested.emit(center + Vector3(0.0, 0.7, 0.0), "FROZEN! 2X DMG", wave_col)
+	else:
+		floating_text_requested.emit(center + Vector3(0.0, 0.7, 0.0), "KABOOM! 150", wave_col)
 	var visited: Dictionary = {}
 	var res: Dictionary = core.detonate_into(active_enemies, killer_id, sim_time_ms, visited)
 	var extra_score: int = int(res.get("score_delta", 0))
 	if extra_score > 0 and not killer_id.is_empty():
 		_record_player_score(killer_id, extra_score, false)
+
+
+func _on_slime_split_requested(slime_pos: Vector3, slime_color: Color) -> void:
+	var ground_pos := Vector3(slime_pos.x, 0.0, slime_pos.z)
+	vfx_shatter_requested.emit(slime_pos, slime_color)
+	floating_text_requested.emit(slime_pos + Vector3(0.0, 0.6, 0.0), "SPLIT!", slime_color)
+	spawn_mini_slime(ground_pos + Vector3(-0.7, 0.0, 0.25), slime_color, -2.4)
+	spawn_mini_slime(ground_pos + Vector3(0.7, 0.0, 0.25), slime_color, 2.4)
 
 
 func _on_decoy_penalized(decoy: DecoyBot, shooter_id: String) -> void:
@@ -558,7 +602,7 @@ func _on_decoy_penalized(decoy: DecoyBot, shooter_id: String) -> void:
 
 func _on_boss_phase_changed(boss: ValkyrieMech, new_phase: int) -> void:
 	announcement_requested.emit(
-		"VALKYRIE PHASE %d" % new_phase, "CHEST CORE EXPOSED!", 2.2, Color("#E879F9")
+		"DREAD NECRO-LORD PHASE %d" % new_phase, "SOUL CORE EXPOSED!", 2.2, Color("#E879F9")
 	)
 	vfx_shockwave_requested.emit(boss.get_body_world_pos(), Color("#E879F9"), 5.0)
 	camera_trauma_requested.emit(0.55)

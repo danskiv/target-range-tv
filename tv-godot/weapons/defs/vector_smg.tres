@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_wdef")
 weapon_id = "smg"
-display_name = "Vector SMG"
+display_name = "Runic Crossbow"
 damage = 22
 pellets = 1
 weakpoint_mult = 1.3

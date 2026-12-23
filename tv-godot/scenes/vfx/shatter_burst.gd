@@ -1,6 +1,6 @@
 class_name ShatterBurst
 extends Node3D
-## Pooled low-poly CPUParticles3D burst for Mali 60 FPS compliance.
+## Pooled low-poly CPUParticles3D burst (sparks/splinters) for Mali 60 FPS compliance.
 
 signal finished(burst_node: ShatterBurst)
 
@@ -28,14 +28,15 @@ func _process(delta: float) -> void:
 
 func burst(
 	world_pos: Vector3,
-	color: Color = Color(0.133, 0.827, 0.933, 1.0),
+	color: Color = Color(0.961, 0.620, 0.043, 1.0),
 	scale_mult: float = 1.0
 ) -> void:
 	_ensure_particles()
 	global_position = world_pos
 	scale = Vector3.ONE * maxf(scale_mult, 0.25)
-	_material.albedo_color = color
-	_particles.color = color
+	var warm_col: Color = color.lerp(Color(1.0, 0.78, 0.28, 1.0), 0.25)
+	_material.albedo_color = warm_col
+	_particles.color = warm_col
 	_particles.restart()
 	_particles.emitting = true
 	_elapsed = 0.0
@@ -76,7 +77,7 @@ func _ensure_particles() -> void:
 		_particles.angular_velocity_max = 320.0
 		_particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if _particles.mesh == null:
-			var prism: PrismMesh = PrismMesh.new()
+			var prism := PrismMesh.new()
 			prism.size = Vector3(0.8, 0.8, 0.8)
 			_particles.mesh = prism
 
@@ -84,5 +85,5 @@ func _ensure_particles() -> void:
 		_material = StandardMaterial3D.new()
 		_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		_material.vertex_color_use_as_albedo = true
-		_material.albedo_color = Color(0.133, 0.827, 0.933, 1.0)
+		_material.albedo_color = Color(0.961, 0.620, 0.043, 1.0)
 		_particles.material_override = _material

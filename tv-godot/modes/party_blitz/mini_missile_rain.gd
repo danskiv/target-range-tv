@@ -28,6 +28,7 @@ const MAX_CONCURRENT_MISSILES: int = 9
 const COLOR_STANDARD: Color = Color("#F97316")
 const COLOR_GOLDEN: Color = Color("#FBBF24")
 const COLOR_IMPACT: Color = Color("#EF4444")
+const BOMB_GLB_PATH: String = "res://assets/models/creatures/Bomb.glb"
 
 var is_running: bool = false
 var time_remaining_s: float = DEFAULT_DURATION_SEC
@@ -140,34 +141,55 @@ func spawn_missile(
 	var hp: int = 2 if is_golden else 1
 
 	var node := Node3D.new()
-	node.name = "Missile_%d" % mid
+	node.name = "Fireball_%d" % mid
 	node.position = world_pos
 
+	if ResourceLoader.exists(BOMB_GLB_PATH):
+		var packed: Resource = ResourceLoader.load(BOMB_GLB_PATH)
+		if packed is PackedScene:
+			var bomb_inst: Node3D = (packed as PackedScene).instantiate() as Node3D
+			if bomb_inst != null:
+				var sc: float = 1.35 if is_golden else 1.0
+				bomb_inst.scale = Vector3(sc, sc, sc)
+				var stack: Array[Node] = [bomb_inst]
+				while not stack.is_empty():
+					var bn: Node = stack.pop_back()
+					if bn is MeshInstance3D:
+						(bn as MeshInstance3D).cast_shadow = (
+							GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+						)
+					for bc: Node in bn.get_children():
+						stack.append(bc)
+				node.add_child(bomb_inst)
+
 	var body := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.34 if is_golden else 0.24
-	cyl.bottom_radius = 0.08
-	cyl.height = 1.6 if is_golden else 1.3
-	body.mesh = cyl
+	var sph := SphereMesh.new()
+	sph.radius = 0.62 if is_golden else 0.44
+	sph.height = 1.24 if is_golden else 0.88
+	sph.radial_segments = 10
+	sph.rings = 5
+	body.mesh = sph
 	body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	body.material_override = BlitzHitHelper.make_neon_material(col, 2.0 if is_golden else 1.6)
+	var fire_mat := BlitzHitHelper.make_neon_material(col, 2.2 if is_golden else 1.8)
+	fire_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fire_mat.albedo_color = Color(col.r, col.g, col.b, 0.72)
+	body.material_override = fire_mat
 	node.add_child(body)
 
-	var nose := MeshInstance3D.new()
+	var tail := MeshInstance3D.new()
 	var cone := CylinderMesh.new()
-	cone.top_radius = 0.02
-	cone.bottom_radius = 0.30 if is_golden else 0.22
-	cone.height = 0.45
-	nose.mesh = cone
-	nose.position = Vector3(0.0, -0.95, 0.0)
-	nose.rotation_degrees = Vector3(180.0, 0.0, 0.0)
-	nose.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	nose.material_override = BlitzHitHelper.make_neon_material(Color.WHITE, 1.5)
-	node.add_child(nose)
+	cone.top_radius = 0.04
+	cone.bottom_radius = 0.48 if is_golden else 0.34
+	cone.height = 1.15
+	tail.mesh = cone
+	tail.position = Vector3(0.0, 0.78, 0.0)
+	tail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	tail.material_override = BlitzHitHelper.make_neon_material(Color(1.0, 0.85, 0.25, 1.0), 1.8)
+	node.add_child(tail)
 
 	var lbl := Label3D.new()
-	lbl.text = "GOLD WARHEAD (2)" if is_golden else "MISSILE"
-	lbl.position = Vector3(0.0, 1.05, 0.0)
+	lbl.text = "DRAGON METEOR (2)" if is_golden else "FIREBALL"
+	lbl.position = Vector3(0.0, 1.35, 0.0)
 	lbl.font_size = 38
 	lbl.modulate = col
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -355,7 +377,7 @@ func _apply_missile_hit(player_id: String, weapon_id: String, idx: int) -> Dicti
 	if hp_left > 0:
 		var lbl: Label3D = m.get("label") as Label3D
 		if lbl != null and is_instance_valid(lbl):
-			lbl.text = "GOLD WARHEAD (%d)" % hp_left
+			lbl.text = "DRAGON METEOR (%d)" % hp_left
 		hit_flash_requested.emit(world_pos, col)
 		floating_text_requested.emit(world_pos, "ARMOR CRACK!", COLOR_GOLDEN)
 		hitmarker_requested.emit(player_id, false)

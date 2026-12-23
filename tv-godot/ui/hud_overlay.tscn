@@ -3,12 +3,12 @@
 [ext_resource type="Script" path="res://ui/hud_overlay.gd" id="1_hud"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_top"]
-bg_color = Color(0.027451, 0.0431373, 0.0862745, 0.85)
+bg_color = Color(0.117647, 0.0823529, 0.164706, 0.88)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.133333, 0.827451, 0.933333, 0.75)
+border_color = Color(0.960784, 0.619608, 0.0431373, 0.88)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
@@ -19,33 +19,33 @@ content_margin_right = 16.0
 content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
-bg_color = Color(0.0784314, 0.113725, 0.2, 0.95)
+bg_color = Color(0.0862745, 0.0588235, 0.12549, 0.95)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shield_fill"]
-bg_color = Color(0.133333, 0.827451, 0.933333, 1)
+bg_color = Color(0.133333, 0.772549, 0.368627, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_od_fill"]
-bg_color = Color(0.909804, 0.47451, 0.976471, 1)
+bg_color = Color(0.219608, 0.741176, 0.972549, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pilot"]
-bg_color = Color(0.027451, 0.0431373, 0.0862745, 0.86)
+bg_color = Color(0.117647, 0.0823529, 0.164706, 0.88)
 border_width_left = 1
 border_width_top = 2
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.24, 0.34, 0.5, 0.9)
+border_color = Color(0.960784, 0.619608, 0.0431373, 0.75)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -74,9 +74,9 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -280.0
+offset_left = -290.0
 offset_top = 14.0
-offset_right = 280.0
+offset_right = 290.0
 offset_bottom = 96.0
 grow_horizontal = 2
 mouse_filter = 2
@@ -92,13 +92,13 @@ layout_mode = 2
 [node name="ModeBanner" type="Label" parent="Root/TopCenter/VBox/HeaderRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.133333, 0.827451, 0.933333, 1)
+theme_override_colors/font_color = Color(0.992157, 0.941176, 0.858824, 1)
 theme_override_font_sizes/font_size = 16
-text = "OPERATION  ·  WAVE 1"
+text = "SIEGE DEFENSE  ·  WAVE 1"
 
 [node name="TimerValue" type="Label" parent="Root/TopCenter/VBox/HeaderRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_colors/font_color = Color(0.960784, 0.619608, 0.0431373, 1)
 theme_override_font_sizes/font_size = 22
 text = "02:45"
 
@@ -117,13 +117,13 @@ layout_mode = 2
 [node name="ShieldTitle" type="Label" parent="Root/TopCenter/VBox/BarsRow/ShieldBox/ShieldHeader"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.75, 0.85, 0.95, 1)
+theme_override_colors/font_color = Color(0.96, 0.9, 0.8, 1)
 theme_override_font_sizes/font_size = 11
-text = "TEAM SHIELD"
+text = "GATE HP"
 
 [node name="ShieldValue" type="Label" parent="Root/TopCenter/VBox/BarsRow/ShieldBox/ShieldHeader"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.133333, 0.827451, 0.933333, 1)
+theme_override_colors/font_color = Color(0.290196, 0.870588, 0.501961, 1)
 theme_override_font_sizes/font_size = 11
 text = "100 / 100"
 
@@ -146,13 +146,13 @@ layout_mode = 2
 [node name="OdTitle" type="Label" parent="Root/TopCenter/VBox/BarsRow/OverdriveBox/OdHeader"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.75, 0.85, 0.95, 1)
+theme_override_colors/font_color = Color(0.96, 0.9, 0.8, 1)
 theme_override_font_sizes/font_size = 11
-text = "OVERDRIVE"
+text = "TIME FREEZE"
 
 [node name="OdValue" type="Label" parent="Root/TopCenter/VBox/BarsRow/OverdriveBox/OdHeader"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.909804, 0.47451, 0.976471, 1)
+theme_override_colors/font_color = Color(0.219608, 0.741176, 0.972549, 1)
 theme_override_font_sizes/font_size = 11
 text = "0%"
 
@@ -172,9 +172,9 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -260.0
+offset_left = -280.0
 offset_top = -95.0
-offset_right = 260.0
+offset_right = 280.0
 offset_bottom = -35.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -183,9 +183,9 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_top")
 
 [node name="BannerLabel" type="Label" parent="Root/BannerPanel"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.133333, 0.827451, 0.933333, 1)
-theme_override_font_sizes/font_size = 32
-text = "BREACH!"
+theme_override_colors/font_color = Color(0.960784, 0.619608, 0.0431373, 1)
+theme_override_font_sizes/font_size = 30
+text = "DEFEND THE GATE!"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -196,9 +196,9 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = -76.0
+offset_top = -84.0
 offset_right = -24.0
-offset_bottom = -14.0
+offset_bottom = -22.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_constants/separation = 12
@@ -220,13 +220,13 @@ layout_mode = 2
 [node name="PilotWeapon" type="Label" parent="Root/BottomStrip/P1Card/VBox/TopRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.133333, 0.827451, 0.933333, 1)
+theme_override_colors/font_color = Color(0.219608, 0.741176, 0.972549, 1)
 theme_override_font_sizes/font_size = 13
-text = "P1 · PISTOL"
+text = "P1 · FLINTLOCK"
 
 [node name="ScoreCombo" type="Label" parent="Root/BottomStrip/P1Card/VBox/TopRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_colors/font_color = Color(0.992, 0.941, 0.859, 1)
 theme_override_font_sizes/font_size = 13
 text = "0 pts"
 
@@ -261,11 +261,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.909804, 0.47451, 0.976471, 1)
 theme_override_font_sizes/font_size = 13
-text = "P2 · PISTOL"
+text = "P2 · FLINTLOCK"
 
 [node name="ScoreCombo" type="Label" parent="Root/BottomStrip/P2Card/VBox/TopRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_colors/font_color = Color(0.992, 0.941, 0.859, 1)
 theme_override_font_sizes/font_size = 13
 text = "0 pts"
 
@@ -300,11 +300,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.290196, 0.870588, 0.501961, 1)
 theme_override_font_sizes/font_size = 13
-text = "P3 · PISTOL"
+text = "P3 · FLINTLOCK"
 
 [node name="ScoreCombo" type="Label" parent="Root/BottomStrip/P3Card/VBox/TopRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_colors/font_color = Color(0.992, 0.941, 0.859, 1)
 theme_override_font_sizes/font_size = 13
 text = "0 pts"
 
@@ -337,13 +337,13 @@ layout_mode = 2
 [node name="PilotWeapon" type="Label" parent="Root/BottomStrip/P4Card/VBox/TopRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_colors/font_color = Color(0.960784, 0.619608, 0.0431373, 1)
 theme_override_font_sizes/font_size = 13
-text = "P4 · PISTOL"
+text = "P4 · FLINTLOCK"
 
 [node name="ScoreCombo" type="Label" parent="Root/BottomStrip/P4Card/VBox/TopRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_colors/font_color = Color(0.992, 0.941, 0.859, 1)
 theme_override_font_sizes/font_size = 13
 text = "0 pts"
 
@@ -360,3 +360,25 @@ text = "||||||||"
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 text = "8/8"
+
+[node name="LaptopHint" type="Label" parent="Root"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -520.0
+offset_top = -18.0
+offset_right = -18.0
+offset_bottom = -2.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.992157, 0.92549, 0.784314, 0.9)
+theme_override_colors/font_outline_color = Color(0.117647, 0.0823529, 0.164706, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+text = "[MOUSE: AIM/FIRE | R: RELOAD | 1-4: WEAPON | SPACE: FREEZE]"
+horizontal_alignment = 2
+vertical_alignment = 1

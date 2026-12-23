@@ -16,20 +16,20 @@ const DEFAULT_INTERMISSION_SEC: float = 4.0
 const ROUND_SPECS: Array[Dictionary] = [
 	{
 		"id": "color_clash",
-		"title": "ROUND 1: COLOR CLASH",
-		"rules": "SHOOT YOUR COLOR (+100 + COMBO) · GOLD (+250) · AVOID OPPONENT COLORS (-50)",
+		"title": "ROUND 1: SLIME SPLATTER",
+		"rules": "POP YOUR SLIME COLOR (+100 + COMBO) · GOLD (+250) · AVOID RIVALS (-50)",
 		"color": Color("#22D3EE"),
 	},
 	{
 		"id": "quick_draw",
-		"title": "ROUND 2: QUICK DRAW",
-		"rules": "HOLD FIRE UNTIL 'DRAW!' · #1 (+400) #2 (+200) · EARLY SHOT = 1.5s LOCK (-100)",
+		"title": "ROUND 2: MIMIC AMBUSH",
+		"rules": "HOLD FIRE UNTIL 'STRIKE!' · #1 (+400) #2 (+200) · EARLY SHOT = 1.5s LOCK (-100)",
 		"color": Color("#FBBF24"),
 	},
 	{
 		"id": "missile_rain",
-		"title": "ROUND 3: MISSILE RAIN",
-		"rules": "INTERCEPT FALLING ROCKETS (+100) · GOLDEN WARHEAD 2-HIT / RAIL 1-HIT (+300)",
+		"title": "ROUND 3: FIREBALL BARRAGE",
+		"rules": "SHOOT FALLING FIREBALLS (+100) · DRAGON METEOR 2-HIT / BALLISTA 1-HIT (+300)",
 		"color": Color("#E879F9"),
 	},
 ]
@@ -151,7 +151,7 @@ func get_hud_snapshot() -> Dictionary:
 		sub = "INTERMISSION"
 	return {
 		"mode_id": "party_blitz",
-		"banner": "PARTY BLITZ · R%d/3" % (current_round_index + 1),
+		"banner": "GOBLIN CARNIVAL · R%d/3" % (current_round_index + 1),
 		"sub_banner": sub,
 		"time_left_s": int(ceil(maxf(0.0, time_remaining_s))),
 		"phase": get_phase_name(),

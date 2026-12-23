@@ -1,7 +1,7 @@
 class_name EnemyBase
 extends Node3D
 ## Base 3D enemy entity obeying Mali 720p budget with world_dt, blob shadow,
-## 80ms white hit-flash, crossfire tracking, and HitResolver descriptors.
+## 80ms white hit-flash, animated .glb support, freeze status, crossfire, and HitResolver.
 
 signal killed(enemy: EnemyBase, killer_id: String, score_awarded: int, was_crossfire: bool)
 signal damaged(enemy: EnemyBase, attacker_id: String, damage: int, is_crit: bool)
@@ -11,6 +11,7 @@ signal shield_staggered(enemy: EnemyBase, duration_s: float)
 
 const HIT_FLASH_DURATION_S: float = 0.08
 const CROSSFIRE_WINDOW_MS: int = 850
+const FROZEN_SPEED_SCALE: float = 0.15
 
 const MAT_DARK_HULL_PATH: String = "res://assets/materials/mat_dark_hull.tres"
 const MAT_METALLIC_TRIM_PATH: String = "res://assets/materials/mat_metallic_trim.tres"
@@ -20,6 +21,7 @@ const MAT_EMISSIVE_AMBER_PATH: String = "res://assets/materials/mat_emissive_amb
 
 static var _next_entity_uid: int = 1
 static var _shared_flash_mat: StandardMaterial3D = null
+static var _shared_freeze_mat: StandardMaterial3D = null
 static var _shared_blob_mat: StandardMaterial3D = null
 static var _shared_blob_mesh: QuadMesh = null
 
@@ -30,6 +32,7 @@ var hp: int = 40
 var max_hp: int = 40
 var alive: bool = true
 var stun_remaining_s: float = 0.0
+var frozen_timer: float = 0.0
 var shield_stagger_remaining_s: float = 0.0
 var shield_active: bool = false
 var is_occluded_in_cover: bool = false
@@ -46,6 +49,9 @@ var _flash_remaining_s: float = 0.0
 var _flash_meshes: Array[MeshInstance3D] = []
 var _flash_orig_mats: Array[Material] = []
 var _blob_shadow: MeshInstance3D = null
+var _anim_player: AnimationPlayer = null
+var _current_anim: String = ""
+var _model_root: Node3D = null
 var _recent_hits_ms: Dictionary = {}
 var _last_crossfire_ms: int = -10000
 
@@ -69,6 +75,7 @@ func setup_from_def(def: EnemyDef, hp_scale: float = 1.0) -> void:
 	hp = max_hp
 	alive = true
 	stun_remaining_s = 0.0
+	frozen_timer = 0.0
 	shield_stagger_remaining_s = 0.0
 	shield_active = def != null and def.has_front_shield
 	is_occluded_in_cover = false
@@ -78,6 +85,8 @@ func setup_from_def(def: EnemyDef, hp_scale: float = 1.0) -> void:
 	_recent_hits_ms.clear()
 	last_hit_by_player_id = ""
 	last_hit_by_player_ms = -1
+	_refresh_tint_materials()
+	_set_anim_speed(1.0)
 	_on_setup_from_def(hp_scale)
 
 
@@ -87,12 +96,31 @@ func set_spawn_origin(pos: Vector3) -> void:
 	_update_blob_shadow_transform()
 
 
+func is_frozen() -> bool:
+	return frozen_timer > 0.0
+
+
 func tick_enemy(world_dt: float, real_dt: float = -1.0) -> void:
 	var vis_dt: float = real_dt if real_dt >= 0.0 else world_dt
 	_tick_hit_flash(vis_dt)
 	if not alive:
 		return
-	var wdt: float = maxf(0.0, world_dt)
+	var raw_wdt: float = maxf(0.0, world_dt)
+	var wdt: float = raw_wdt
+	if frozen_timer > 0.0:
+		frozen_timer = maxf(0.0, frozen_timer - raw_wdt)
+		wdt = raw_wdt * FROZEN_SPEED_SCALE
+		if frozen_timer <= 0.0:
+			_refresh_tint_materials()
+			_set_anim_speed(1.0)
+			_on_freeze_ended()
+		else:
+			_set_anim_speed(FROZEN_SPEED_SCALE)
+	elif stun_remaining_s > 0.0:
+		_set_anim_speed(0.0)
+	else:
+		_set_anim_speed(1.0)
+
 	age_world_s += wdt
 	if shield_stagger_remaining_s > 0.0:
 		shield_stagger_remaining_s = maxf(0.0, shield_stagger_remaining_s - wdt)
@@ -115,6 +143,22 @@ func apply_stun(duration_s: float) -> void:
 		apply_shield_stagger(duration_s)
 	if lock_on_active:
 		_interrupt_lock_on("")
+
+
+func apply_freeze(duration_s: float) -> void:
+	if not alive or is_ally_decoy():
+		return
+	var dur: float = maxf(duration_s, 0.0)
+	if dur <= 0.0:
+		return
+	var newly_frozen: bool = frozen_timer <= 0.0
+	frozen_timer = maxf(frozen_timer, dur)
+	if enemy_def != null and enemy_def.has_front_shield:
+		apply_shield_stagger(dur)
+	_refresh_tint_materials()
+	_set_anim_speed(FROZEN_SPEED_SCALE)
+	if newly_frozen:
+		_on_freeze_started()
 
 
 func apply_shield_stagger(duration_s: float = 2.0) -> void:
@@ -170,6 +214,7 @@ func apply_hit(
 			"is_crit": false,
 			"interrupted": false,
 			"crossfire": false,
+			"was_frozen": false,
 			"score_delta": 0,
 			"overdrive_delta": 0.0,
 			"part_id": "",
@@ -177,7 +222,9 @@ func apply_hit(
 	var resolved_ms: int = now_ms if now_ms >= 0 else Time.get_ticks_msec()
 	var is_crit: bool = bool(hit_info.get("is_crit", false))
 	var part_id: String = str(hit_info.get("part_id", "body"))
-	var dealt: int = _apply_damage_to_part(maxi(0, damage), part_id, is_crit)
+	var was_frozen: bool = frozen_timer > 0.0 and not is_ally_decoy()
+	var effective_dmg: int = maxi(0, damage) * (2 if was_frozen else 1)
+	var dealt: int = _apply_damage_to_part(effective_dmg, part_id, is_crit)
 	var was_crossfire: bool = false
 	if not is_ally_decoy() and dealt > 0:
 		was_crossfire = check_crossfire(player_id, resolved_ms)
@@ -203,7 +250,7 @@ func apply_hit(
 	if hp <= 0:
 		alive = false
 		just_killed = true
-		var base_score: int = enemy_def.score_value if enemy_def != null else 100
+		var base_score: int = _get_kill_base_score()
 		if base_score >= 0:
 			score_delta += base_score
 			if was_crossfire:
@@ -226,6 +273,7 @@ func apply_hit(
 		"is_crit": is_crit,
 		"interrupted": interrupted,
 		"crossfire": was_crossfire,
+		"was_frozen": was_frozen,
 		"score_delta": score_delta,
 		"overdrive_delta": overdrive_delta,
 		"part_id": part_id,
@@ -372,6 +420,66 @@ func get_weakpoint_multiplier() -> float:
 	return enemy_def.weakpoint_mult if enemy_def != null else 1.5
 
 
+func play_anim(anim_name: String, loop: bool = true, speed: float = 1.0) -> void:
+	if _anim_player == null or not is_instance_valid(_anim_player):
+		return
+	if not _anim_player.has_animation(anim_name):
+		return
+	var anim: Animation = _anim_player.get_animation(anim_name)
+	if anim != null:
+		anim.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
+	if _current_anim == anim_name and loop and _anim_player.is_playing():
+		return
+	_current_anim = anim_name
+	var eff_speed: float = speed * (FROZEN_SPEED_SCALE if frozen_timer > 0.0 else 1.0)
+	_anim_player.play(anim_name, 0.12, eff_speed)
+
+
+func _load_glb_model(
+	glb_path: String,
+	model_scale: Vector3 = Vector3.ONE,
+	offset: Vector3 = Vector3.ZERO,
+	rot_deg: Vector3 = Vector3.ZERO,
+	register_flash: bool = true
+) -> Node3D:
+	if not ResourceLoader.exists(glb_path):
+		return null
+	var packed: Resource = ResourceLoader.load(glb_path)
+	if not (packed is PackedScene):
+		return null
+	var inst: Node3D = (packed as PackedScene).instantiate() as Node3D
+	if inst == null:
+		return null
+	inst.name = "ModelGLB"
+	inst.scale = model_scale
+	inst.position = offset
+	inst.rotation_degrees = rot_deg
+	var stack: Array[Node] = [inst]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if node is AnimationPlayer and _anim_player == null:
+			_anim_player = node as AnimationPlayer
+		elif node is MeshInstance3D:
+			var mi: MeshInstance3D = node as MeshInstance3D
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if register_flash:
+				_register_flash_mesh(mi)
+		for child: Node in node.get_children():
+			stack.append(child)
+	add_child(inst)
+	_model_root = inst
+	return inst
+
+
+func _set_anim_speed(speed_val: float) -> void:
+	if _anim_player != null and is_instance_valid(_anim_player):
+		_anim_player.speed_scale = speed_val
+
+
+func _get_kill_base_score() -> int:
+	return enemy_def.score_value if enemy_def != null else 100
+
+
 func _apply_damage_to_part(damage: int, _part_id: String, _is_crit: bool) -> int:
 	var dealt: int = mini(hp, damage)
 	hp = maxi(0, hp - damage)
@@ -399,6 +507,14 @@ func _on_tick_world(_world_dt: float) -> void:
 
 
 func _on_stun_tick(_world_dt: float) -> void:
+	pass
+
+
+func _on_freeze_started() -> void:
+	pass
+
+
+func _on_freeze_ended() -> void:
 	pass
 
 
@@ -500,10 +616,26 @@ func _tick_hit_flash(dt: float) -> void:
 		return
 	_flash_remaining_s = maxf(0.0, _flash_remaining_s - maxf(0.0, dt))
 	if _flash_remaining_s <= 0.0:
-		for i: int in range(_flash_meshes.size()):
-			var mesh: MeshInstance3D = _flash_meshes[i]
+		_refresh_tint_materials()
+
+
+func _refresh_tint_materials() -> void:
+	if _flash_remaining_s > 0.0:
+		var flash_mat: StandardMaterial3D = _get_shared_flash_mat()
+		for mesh: MeshInstance3D in _flash_meshes:
 			if is_instance_valid(mesh):
-				mesh.material_override = _flash_orig_mats[i]
+				mesh.material_override = flash_mat
+		return
+	if frozen_timer > 0.0:
+		var freeze_mat: StandardMaterial3D = _get_shared_freeze_mat()
+		for mesh: MeshInstance3D in _flash_meshes:
+			if is_instance_valid(mesh):
+				mesh.material_override = freeze_mat
+		return
+	for i: int in range(_flash_meshes.size()):
+		var mesh: MeshInstance3D = _flash_meshes[i]
+		if is_instance_valid(mesh):
+			mesh.material_override = _flash_orig_mats[i]
 
 
 static func _get_shared_flash_mat() -> StandardMaterial3D:
@@ -515,6 +647,17 @@ static func _get_shared_flash_mat() -> StandardMaterial3D:
 		_shared_flash_mat.emission = Color(1.0, 1.0, 1.0, 1.0)
 		_shared_flash_mat.emission_energy_multiplier = 2.5
 	return _shared_flash_mat
+
+
+static func _get_shared_freeze_mat() -> StandardMaterial3D:
+	if _shared_freeze_mat == null:
+		_shared_freeze_mat = StandardMaterial3D.new()
+		_shared_freeze_mat.albedo_color = Color(0.45, 0.88, 1.0, 1.0)
+		_shared_freeze_mat.emission_enabled = true
+		_shared_freeze_mat.emission = Color(0.22, 0.78, 1.0, 1.0)
+		_shared_freeze_mat.emission_energy_multiplier = 1.1
+		_shared_freeze_mat.roughness = 0.15
+	return _shared_freeze_mat
 
 
 static func _ray_sphere_dist(

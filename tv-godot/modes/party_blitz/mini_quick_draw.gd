@@ -30,6 +30,8 @@ const SECOND_PLACE_POINTS: int = 200
 const COLOR_DRAW: Color = Color("#22D3EE")
 const COLOR_WARN: Color = Color("#EF4444")
 const COLOR_GOLD: Color = Color("#FBBF24")
+const CHEST_GLB_PATH: String = "res://assets/models/dungeon/chest.glb"
+const CHEST_GOLD_GLB_PATH: String = "res://assets/models/dungeon/chest_gold.glb"
 
 var is_running: bool = false
 var time_remaining_s: float = DEFAULT_DURATION_SEC
@@ -54,6 +56,9 @@ var _shots_hit: Dictionary = {}
 var _showdown_hits: Array[String] = []
 var _holo_target: Dictionary = {}
 var _target_root: Node3D = null
+var _preview_chest_node: Node3D = null
+var _preview_pos: Vector3 = Vector3(0.0, 2.2, -13.5)
+var _wobble_elapsed: float = 0.0
 
 
 func _ready() -> void:
@@ -113,6 +118,10 @@ func tick(real_dt: float) -> void:
 	match phase:
 		Phase.HOLD_FIRE:
 			_phase_timer -= dt
+			_wobble_elapsed += dt
+			if _preview_chest_node != null and is_instance_valid(_preview_chest_node):
+				_preview_chest_node.rotation_degrees.z = sin(_wobble_elapsed * 22.0) * 6.0
+				_preview_chest_node.position.y = _preview_pos.y + absf(sin(_wobble_elapsed * 11.0)) * 0.14
 			if _phase_timer <= 0.0:
 				_begin_draw()
 		Phase.DRAW:
@@ -352,10 +361,17 @@ func _begin_hold_fire() -> void:
 	_draw_elapsed_s = 0.0
 	_has_first_hit = false
 	_post_hit_timer = 0.0
+	_wobble_elapsed = 0.0
 	_phase_timer = _rng.randf_range(_hold_min_s, _hold_max_s)
+	_preview_pos = Vector3(
+		_rng.randf_range(-4.5, 4.5),
+		_rng.randf_range(1.7, 3.3),
+		_rng.randf_range(-15.5, -12.0)
+	)
+	_spawn_preview_chest(_preview_pos)
 	announcement_requested.emit(
 		"HOLD FIRE...",
-		"DUEL #%d — WAIT FOR SIGNAL" % _showdown_index,
+		"MIMIC #%d — WATCH THE CHEST" % _showdown_index,
 		_phase_timer,
 		COLOR_GOLD
 	)
@@ -367,8 +383,9 @@ func _begin_draw() -> void:
 	_has_first_hit = false
 	_post_hit_timer = 0.0
 	_phase_timer = DRAW_MAX_WINDOW_SEC
+	_clear_preview_chest()
 	_spawn_holo_target()
-	announcement_requested.emit("DRAW!", "FASTEST SHOT WINS +400", 1.1, COLOR_DRAW)
+	announcement_requested.emit("STRIKE!", "MIMIC AMBUSH — FASTEST WINS +400", 1.1, COLOR_DRAW)
 	_play_sfx("sfx_go", "res://assets/audio/sfx_go.ogg")
 	_queue_announcer("ann_draw", "res://assets/audio/ann_draw.ogg")
 
@@ -379,41 +396,68 @@ func _begin_cooldown() -> void:
 	_phase_timer = COOLDOWN_SEC
 
 
+func _spawn_preview_chest(pos: Vector3) -> void:
+	_clear_preview_chest()
+	var node := Node3D.new()
+	node.name = "PreviewMimicChest"
+	node.position = pos
+	_attach_chest_glb(node, CHEST_GLB_PATH, false)
+	var lbl := Label3D.new()
+	lbl.text = "HOLD FIRE..."
+	lbl.position = Vector3(0.0, 1.35, 0.0)
+	lbl.font_size = 42
+	lbl.modulate = COLOR_GOLD
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.no_depth_test = true
+	node.add_child(lbl)
+	_target_root.add_child(node)
+	_preview_chest_node = node
+
+
+func _clear_preview_chest() -> void:
+	if _preview_chest_node != null and is_instance_valid(_preview_chest_node):
+		_preview_chest_node.queue_free()
+	_preview_chest_node = null
+
+
 func _spawn_holo_target() -> void:
 	_clear_target()
-	var pos := Vector3(
-		_rng.randf_range(-4.5, 4.5),
-		_rng.randf_range(1.8, 3.6),
-		_rng.randf_range(-15.5, -12.0)
-	)
+	var pos: Vector3 = _preview_pos
 	var node := Node3D.new()
-	node.name = "HoloDuelist"
+	node.name = "MimicAmbush"
 	node.position = pos
+
+	var chest_path: String = CHEST_GOLD_GLB_PATH if (_showdown_index % 2 == 0) else CHEST_GLB_PATH
+	_attach_chest_glb(node, chest_path, true)
+
+	var eye_mat := BlitzHitHelper.make_neon_material(COLOR_WARN, 2.8)
+	for side: float in [-0.24, 0.24]:
+		var eye := MeshInstance3D.new()
+		var sph := SphereMesh.new()
+		sph.radius = 0.14
+		sph.height = 0.28
+		eye.mesh = sph
+		eye.position = Vector3(side, 0.56, 0.45)
+		eye.material_override = eye_mat
+		eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.add_child(eye)
 
 	var outer := MeshInstance3D.new()
 	var torus := TorusMesh.new()
-	torus.inner_radius = 0.68
-	torus.outer_radius = 0.96
+	torus.inner_radius = 0.85
+	torus.outer_radius = 1.02
 	outer.mesh = torus
+	outer.position = Vector3(0.0, 0.55, 0.0)
 	outer.rotation_degrees = Vector3(90.0, 0.0, 0.0)
 	outer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	outer.material_override = BlitzHitHelper.make_neon_material(COLOR_DRAW, 2.0)
+	outer.material_override = BlitzHitHelper.make_neon_material(COLOR_WARN, 2.0)
 	node.add_child(outer)
 
-	var core := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.48
-	sphere.height = 0.96
-	core.mesh = sphere
-	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	core.material_override = BlitzHitHelper.make_neon_material(COLOR_GOLD, 2.2)
-	node.add_child(core)
-
 	var lbl := Label3D.new()
-	lbl.text = "DRAW!"
-	lbl.position = Vector3(0.0, 1.2, 0.0)
-	lbl.font_size = 52
-	lbl.modulate = COLOR_GOLD
+	lbl.text = "STRIKE!"
+	lbl.position = Vector3(0.0, 1.45, 0.0)
+	lbl.font_size = 54
+	lbl.modulate = COLOR_WARN
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lbl.no_depth_test = true
 	node.add_child(lbl)
@@ -422,6 +466,8 @@ func _spawn_holo_target() -> void:
 	_holo_target = {
 		"id": _showdown_index,
 		"pos": pos,
+		"base_y": pos.y,
+		"age": 0.0,
 		"radius": 1.15,
 		"screen_radius_px": 54.0,
 		"node": node,
@@ -429,15 +475,44 @@ func _spawn_holo_target() -> void:
 	}
 
 
+func _attach_chest_glb(parent_node: Node3D, glb_path: String, open_lid: bool) -> void:
+	if not ResourceLoader.exists(glb_path):
+		return
+	var packed: Resource = ResourceLoader.load(glb_path)
+	if not (packed is PackedScene):
+		return
+	var inst: Node3D = (packed as PackedScene).instantiate() as Node3D
+	if inst == null:
+		return
+	inst.scale = Vector3(0.85, 0.85, 0.85)
+	inst.position = Vector3(0.0, -0.4, 0.0)
+	var stack: Array[Node] = [inst]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is MeshInstance3D:
+			(n as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if open_lid and n.name == "chest_lid" and n is Node3D:
+			(n as Node3D).rotation_degrees.x = -58.0
+		for c: Node in n.get_children():
+			stack.append(c)
+	parent_node.add_child(inst)
+
+
 func _animate_holo_target(dt: float) -> void:
 	if _holo_target.is_empty():
 		return
+	_holo_target["age"] = float(_holo_target.get("age", 0.0)) + dt
+	var node: Node3D = _holo_target.get("node") as Node3D
+	if node != null and is_instance_valid(node):
+		var hop: float = absf(sin(float(_holo_target["age"]) * 6.5)) * 0.35
+		node.position.y = float(_holo_target.get("base_y", 2.2)) + hop
 	var outer: MeshInstance3D = _holo_target.get("outer") as MeshInstance3D
 	if outer != null and is_instance_valid(outer):
 		outer.rotation.z += dt * 3.5
 
 
 func _clear_target() -> void:
+	_clear_preview_chest()
 	if not _holo_target.is_empty():
 		var node: Node = _holo_target.get("node")
 		if node != null and is_instance_valid(node):
