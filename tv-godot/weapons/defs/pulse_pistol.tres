@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://weapons/weapon_def.gd" id="1_wdef"]
+
+[resource]
+script = ExtResource("1_wdef")
+weapon_id = "pistol"
+display_name = "Pulse Pistol"
+damage = 40
+pellets = 1
+weakpoint_mult = 1.5
+mag_size = 8
+fire_rate_hz = 5.0
+cooldown_ms = 200
+full_auto = false
+hit_radius_px = 18.0
+spread_deg = 0.5
+pierce_count = 1
+pierces_shield = false
+staggers_shield = false
+reload_time_s = 1.1
+haptic_pattern = "fire_pistol"
+sfx_id = "sfx_pistol"

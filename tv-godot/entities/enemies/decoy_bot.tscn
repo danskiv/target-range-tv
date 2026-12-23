@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/decoy_bot.gd" id="1_decoy"]
+[ext_resource type="Resource" path="res://entities/defs/decoy_bot.tres" id="2_def"]
+
+[node name="DecoyBot" type="Node3D"]
+script = ExtResource("1_decoy")
+enemy_def = ExtResource("2_def")

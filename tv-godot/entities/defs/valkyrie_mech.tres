@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemy_def.gd" id="1_edef"]
+
+[resource]
+script = ExtResource("1_edef")
+enemy_id = "valkyrie_mech"
+display_name = "VALKYRIE MECH"
+base_hp = 1400
+score_value = 1500
+weakpoint_mult = 2.0
+move_speed = 1.8
+body_radius_m = 2.2
+weakpoint_radius_m = 0.75
+hit_radius_px = 70.0
+weakpoint_radius_px = 26.0
+has_front_shield = false
+lock_on_duration_s = 2.6
+lock_on_interrupt_dmg = 60
+team_shield_damage = 12
+interrupt_bonus_score = 100
+overdrive_reward = 25.0
+is_boss = true
+is_ally_decoy = false
+aoe_radius_m = 0.0
+aoe_damage = 0
+aoe_stun_s = 0.0

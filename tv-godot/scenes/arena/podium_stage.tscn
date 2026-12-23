@@ -1,0 +1,232 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scenes/arena/podium_stage.gd" id="1_podium"]
+[ext_resource type="Material" path="res://assets/materials/mat_dark_hull.tres" id="2_hull"]
+[ext_resource type="Material" path="res://assets/materials/mat_emissive_amber.tres" id="3_gold"]
+[ext_resource type="Material" path="res://assets/materials/mat_emissive_cyan.tres" id="4_cyan"]
+[ext_resource type="Material" path="res://assets/materials/mat_emissive_magenta.tres" id="5_mag"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_col"]
+top_radius = 1.05
+bottom_radius = 1.2
+height = 1.0
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ring"]
+top_radius = 1.12
+bottom_radius = 1.12
+height = 0.12
+radial_segments = 16
+
+[sub_resource type="QuadMesh" id="QuadMesh_beam"]
+size = Vector2(2.1, 8.5)
+
+[sub_resource type="PrismMesh" id="PrismMesh_confetti"]
+size = Vector3(0.22, 0.22, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_confetti"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[node name="PodiumStage" type="Node3D"]
+script = ExtResource("1_podium")
+
+[node name="PodiumOmniLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, -10.5)
+light_color = Color(0.85, 0.94, 1, 1)
+light_energy = 1.8
+shadow_enabled = false
+omni_range = 16.0
+
+[node name="Pedestals" type="Node3D" parent="."]
+
+[node name="Pedestal1" type="Node3D" parent="Pedestals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
+
+[node name="Column" type="MeshInstance3D" parent="Pedestals/Pedestal1"]
+transform = Transform3D(1, 0, 0, 0, 2.4, 0, 0, 0, 1, 0, 1.2, 0)
+cast_shadow = 0
+material_override = ExtResource("2_hull")
+mesh = SubResource("CylinderMesh_col")
+
+[node name="TopRing" type="MeshInstance3D" parent="Pedestals/Pedestal1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.46, 0)
+cast_shadow = 0
+material_override = ExtResource("3_gold")
+mesh = SubResource("CylinderMesh_ring")
+
+[node name="SpotBeam" type="MeshInstance3D" parent="Pedestals/Pedestal1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_beam")
+
+[node name="LabelAnchor" type="Node3D" parent="Pedestals/Pedestal1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, 0)
+
+[node name="InfoLabel" type="Label3D" parent="Pedestals/Pedestal1/LabelAnchor"]
+billboard = 1
+no_depth_test = true
+modulate = Color(0.984314, 0.74902, 0.141176, 1)
+text = "#1 P1
+0 PTS"
+font_size = 48
+
+[node name="TitleLabel" type="Label3D" parent="Pedestals/Pedestal1/LabelAnchor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(0.984314, 0.74902, 0.141176, 1)
+text = "[APEX MARKSMAN]"
+font_size = 36
+
+[node name="Pedestal2" type="Node3D" parent="Pedestals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0, -12.5)
+
+[node name="Column" type="MeshInstance3D" parent="Pedestals/Pedestal2"]
+transform = Transform3D(1, 0, 0, 0, 1.7, 0, 0, 0, 1, 0, 0.85, 0)
+cast_shadow = 0
+material_override = ExtResource("2_hull")
+mesh = SubResource("CylinderMesh_col")
+
+[node name="TopRing" type="MeshInstance3D" parent="Pedestals/Pedestal2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.76, 0)
+cast_shadow = 0
+material_override = ExtResource("4_cyan")
+mesh = SubResource("CylinderMesh_ring")
+
+[node name="SpotBeam" type="MeshInstance3D" parent="Pedestals/Pedestal2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_beam")
+
+[node name="LabelAnchor" type="Node3D" parent="Pedestals/Pedestal2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 0)
+
+[node name="InfoLabel" type="Label3D" parent="Pedestals/Pedestal2/LabelAnchor"]
+billboard = 1
+no_depth_test = true
+modulate = Color(0.133333, 0.827451, 0.933333, 1)
+text = "#2 P2
+0 PTS"
+font_size = 44
+
+[node name="TitleLabel" type="Label3D" parent="Pedestals/Pedestal2/LabelAnchor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+billboard = 1
+no_depth_test = true
+text = "[DEADEYE]"
+font_size = 34
+
+[node name="Pedestal3" type="Node3D" parent="Pedestals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -12.5)
+
+[node name="Column" type="MeshInstance3D" parent="Pedestals/Pedestal3"]
+transform = Transform3D(1, 0, 0, 0, 1.2, 0, 0, 0, 1, 0, 0.6, 0)
+cast_shadow = 0
+material_override = ExtResource("2_hull")
+mesh = SubResource("CylinderMesh_col")
+
+[node name="TopRing" type="MeshInstance3D" parent="Pedestals/Pedestal3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.26, 0)
+cast_shadow = 0
+material_override = ExtResource("5_mag")
+mesh = SubResource("CylinderMesh_ring")
+
+[node name="SpotBeam" type="MeshInstance3D" parent="Pedestals/Pedestal3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_beam")
+
+[node name="LabelAnchor" type="Node3D" parent="Pedestals/Pedestal3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
+
+[node name="InfoLabel" type="Label3D" parent="Pedestals/Pedestal3/LabelAnchor"]
+billboard = 1
+no_depth_test = true
+modulate = Color(0.909804, 0.47451, 0.976471, 1)
+text = "#3 P3
+0 PTS"
+font_size = 42
+
+[node name="TitleLabel" type="Label3D" parent="Pedestals/Pedestal3/LabelAnchor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, 0)
+billboard = 1
+no_depth_test = true
+text = "[SPEED DEMON]"
+font_size = 32
+
+[node name="Pedestal4" type="Node3D" parent="Pedestals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, -13.2)
+
+[node name="Column" type="MeshInstance3D" parent="Pedestals/Pedestal4"]
+transform = Transform3D(1, 0, 0, 0, 0.7, 0, 0, 0, 1, 0, 0.35, 0)
+cast_shadow = 0
+material_override = ExtResource("2_hull")
+mesh = SubResource("CylinderMesh_col")
+
+[node name="TopRing" type="MeshInstance3D" parent="Pedestals/Pedestal4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
+cast_shadow = 0
+material_override = ExtResource("4_cyan")
+mesh = SubResource("CylinderMesh_ring")
+
+[node name="SpotBeam" type="MeshInstance3D" parent="Pedestals/Pedestal4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_beam")
+
+[node name="LabelAnchor" type="Node3D" parent="Pedestals/Pedestal4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+
+[node name="InfoLabel" type="Label3D" parent="Pedestals/Pedestal4/LabelAnchor"]
+billboard = 1
+no_depth_test = true
+modulate = Color(0.290196, 0.870588, 0.501961, 1)
+text = "#4 P4
+0 PTS"
+font_size = 38
+
+[node name="TitleLabel" type="Label3D" parent="Pedestals/Pedestal4/LabelAnchor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+billboard = 1
+no_depth_test = true
+text = "[PACIFIST]"
+font_size = 30
+
+[node name="ConfettiLeft" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 4.8, -11.8)
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_confetti")
+emitting = false
+amount = 14
+lifetime = 2.2
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("PrismMesh_confetti")
+direction = Vector3(0.3, 0.8, 0)
+spread = 65.0
+gravity = Vector3(0, -4.5, 0)
+initial_velocity_min = 4.0
+initial_velocity_max = 8.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+color = Color(0.984314, 0.74902, 0.141176, 1)
+
+[node name="ConfettiRight" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 4.8, -11.8)
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_confetti")
+emitting = false
+amount = 14
+lifetime = 2.2
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("PrismMesh_confetti")
+direction = Vector3(-0.3, 0.8, 0)
+spread = 65.0
+gravity = Vector3(0, -4.5, 0)
+initial_velocity_min = 4.0
+initial_velocity_max = 8.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+color = Color(0.133333, 0.827451, 0.933333, 1)

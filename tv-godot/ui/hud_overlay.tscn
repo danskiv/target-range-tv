@@ -1,0 +1,362 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://ui/hud_overlay.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_top"]
+bg_color = Color(0.027451, 0.0431373, 0.0862745, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.133333, 0.827451, 0.933333, 0.75)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.0784314, 0.113725, 0.2, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shield_fill"]
+bg_color = Color(0.133333, 0.827451, 0.933333, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_od_fill"]
+bg_color = Color(0.909804, 0.47451, 0.976471, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pilot"]
+bg_color = Color(0.027451, 0.0431373, 0.0862745, 0.86)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.24, 0.34, 0.5, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+
+[node name="HudOverlay" type="CanvasLayer"]
+layer = 40
+visible = false
+script = ExtResource("1_hud")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopCenter" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 14.0
+offset_right = 280.0
+offset_bottom = 96.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_top")
+
+[node name="VBox" type="VBoxContainer" parent="Root/TopCenter"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HeaderRow" type="HBoxContainer" parent="Root/TopCenter/VBox"]
+layout_mode = 2
+
+[node name="ModeBanner" type="Label" parent="Root/TopCenter/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.133333, 0.827451, 0.933333, 1)
+theme_override_font_sizes/font_size = 16
+text = "OPERATION  ·  WAVE 1"
+
+[node name="TimerValue" type="Label" parent="Root/TopCenter/VBox/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 22
+text = "02:45"
+
+[node name="BarsRow" type="HBoxContainer" parent="Root/TopCenter/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ShieldBox" type="VBoxContainer" parent="Root/TopCenter/VBox/BarsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="ShieldHeader" type="HBoxContainer" parent="Root/TopCenter/VBox/BarsRow/ShieldBox"]
+layout_mode = 2
+
+[node name="ShieldTitle" type="Label" parent="Root/TopCenter/VBox/BarsRow/ShieldBox/ShieldHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.75, 0.85, 0.95, 1)
+theme_override_font_sizes/font_size = 11
+text = "TEAM SHIELD"
+
+[node name="ShieldValue" type="Label" parent="Root/TopCenter/VBox/BarsRow/ShieldBox/ShieldHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.133333, 0.827451, 0.933333, 1)
+theme_override_font_sizes/font_size = 11
+text = "100 / 100"
+
+[node name="ShieldBar" type="ProgressBar" parent="Root/TopCenter/VBox/BarsRow/ShieldBox"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_shield_fill")
+value = 100.0
+show_percentage = false
+
+[node name="OverdriveBox" type="VBoxContainer" parent="Root/TopCenter/VBox/BarsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="OdHeader" type="HBoxContainer" parent="Root/TopCenter/VBox/BarsRow/OverdriveBox"]
+layout_mode = 2
+
+[node name="OdTitle" type="Label" parent="Root/TopCenter/VBox/BarsRow/OverdriveBox/OdHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.75, 0.85, 0.95, 1)
+theme_override_font_sizes/font_size = 11
+text = "OVERDRIVE"
+
+[node name="OdValue" type="Label" parent="Root/TopCenter/VBox/BarsRow/OverdriveBox/OdHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.47451, 0.976471, 1)
+theme_override_font_sizes/font_size = 11
+text = "0%"
+
+[node name="OverdriveBar" type="ProgressBar" parent="Root/TopCenter/VBox/BarsRow/OverdriveBox"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_od_fill")
+value = 0.0
+show_percentage = false
+
+[node name="BannerPanel" type="PanelContainer" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -95.0
+offset_right = 260.0
+offset_bottom = -35.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_top")
+
+[node name="BannerLabel" type="Label" parent="Root/BannerPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.133333, 0.827451, 0.933333, 1)
+theme_override_font_sizes/font_size = 32
+text = "BREACH!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BottomStrip" type="HBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -76.0
+offset_right = -24.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 12
+alignment = 1
+mouse_filter = 2
+
+[node name="P1Card" type="PanelContainer" parent="Root/BottomStrip"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pilot")
+
+[node name="VBox" type="VBoxContainer" parent="Root/BottomStrip/P1Card"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="TopRow" type="HBoxContainer" parent="Root/BottomStrip/P1Card/VBox"]
+layout_mode = 2
+
+[node name="PilotWeapon" type="Label" parent="Root/BottomStrip/P1Card/VBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.133333, 0.827451, 0.933333, 1)
+theme_override_font_sizes/font_size = 13
+text = "P1 · PISTOL"
+
+[node name="ScoreCombo" type="Label" parent="Root/BottomStrip/P1Card/VBox/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "0 pts"
+
+[node name="AmmoRow" type="HBoxContainer" parent="Root/BottomStrip/P1Card/VBox"]
+layout_mode = 2
+
+[node name="AmmoPips" type="Label" parent="Root/BottomStrip/P1Card/VBox/AmmoRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "||||||||"
+
+[node name="AmmoText" type="Label" parent="Root/BottomStrip/P1Card/VBox/AmmoRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "8/8"
+
+[node name="P2Card" type="PanelContainer" parent="Root/BottomStrip"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pilot")
+
+[node name="VBox" type="VBoxContainer" parent="Root/BottomStrip/P2Card"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="TopRow" type="HBoxContainer" parent="Root/BottomStrip/P2Card/VBox"]
+layout_mode = 2
+
+[node name="PilotWeapon" type="Label" parent="Root/BottomStrip/P2Card/VBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.909804, 0.47451, 0.976471, 1)
+theme_override_font_sizes/font_size = 13
+text = "P2 · PISTOL"
+
+[node name="ScoreCombo" type="Label" parent="Root/BottomStrip/P2Card/VBox/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "0 pts"
+
+[node name="AmmoRow" type="HBoxContainer" parent="Root/BottomStrip/P2Card/VBox"]
+layout_mode = 2
+
+[node name="AmmoPips" type="Label" parent="Root/BottomStrip/P2Card/VBox/AmmoRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "||||||||"
+
+[node name="AmmoText" type="Label" parent="Root/BottomStrip/P2Card/VBox/AmmoRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "8/8"
+
+[node name="P3Card" type="PanelContainer" parent="Root/BottomStrip"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pilot")
+
+[node name="VBox" type="VBoxContainer" parent="Root/BottomStrip/P3Card"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="TopRow" type="HBoxContainer" parent="Root/BottomStrip/P3Card/VBox"]
+layout_mode = 2
+
+[node name="PilotWeapon" type="Label" parent="Root/BottomStrip/P3Card/VBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.290196, 0.870588, 0.501961, 1)
+theme_override_font_sizes/font_size = 13
+text = "P3 · PISTOL"
+
+[node name="ScoreCombo" type="Label" parent="Root/BottomStrip/P3Card/VBox/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "0 pts"
+
+[node name="AmmoRow" type="HBoxContainer" parent="Root/BottomStrip/P3Card/VBox"]
+layout_mode = 2
+
+[node name="AmmoPips" type="Label" parent="Root/BottomStrip/P3Card/VBox/AmmoRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "||||||||"
+
+[node name="AmmoText" type="Label" parent="Root/BottomStrip/P3Card/VBox/AmmoRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "8/8"
+
+[node name="P4Card" type="PanelContainer" parent="Root/BottomStrip"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pilot")
+
+[node name="VBox" type="VBoxContainer" parent="Root/BottomStrip/P4Card"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="TopRow" type="HBoxContainer" parent="Root/BottomStrip/P4Card/VBox"]
+layout_mode = 2
+
+[node name="PilotWeapon" type="Label" parent="Root/BottomStrip/P4Card/VBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 13
+text = "P4 · PISTOL"
+
+[node name="ScoreCombo" type="Label" parent="Root/BottomStrip/P4Card/VBox/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "0 pts"
+
+[node name="AmmoRow" type="HBoxContainer" parent="Root/BottomStrip/P4Card/VBox"]
+layout_mode = 2
+
+[node name="AmmoPips" type="Label" parent="Root/BottomStrip/P4Card/VBox/AmmoRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "||||||||"
+
+[node name="AmmoText" type="Label" parent="Root/BottomStrip/P4Card/VBox/AmmoRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "8/8"

@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/emp_core.gd" id="1_emp"]
+[ext_resource type="Resource" path="res://entities/defs/emp_core.tres" id="2_def"]
+
+[node name="EmpCore" type="Node3D"]
+script = ExtResource("1_emp")
+enemy_def = ExtResource("2_def")

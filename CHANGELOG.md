@@ -1,6 +1,30 @@
-# CHANGELOG — Range Shooter
+# CHANGELOG — PULSE STRIKE (sebelumnya Range Shooter / Target Range TV)
 
-Format berdasarkan [Keep a Changelog](https://keepachangelog.com/). Versi mengikuti SemVer (lihat CONVENTIONS).
+Format berdasarkan [Keep a Changelog](https://keepachangelog.com/). Versi mengikuti SemVer.
+
+## [v3.0.0-alpha] — 2026-12-23
+### Added
+- **Arsitektur Direct TV-as-Host (Zero External Hub Server)**:
+  - Menghapus kebutuhan server hub Python/FastAPI terpisah; Android TV menjalankan host otoritatif langsung di **Godot 4.8** (`tv-godot/`) dengan embedded TCP/WebSocket server (`:8095/ws/ctrl`) dan UDP Auto-Discovery Beacon (`:8096`).
+- **TV Host Engine (`tv-godot/` — Godot 4.8 GLES3 Compatibility)**:
+  - Core autoloads: `SaveStore` (atomic JSON persistence), `GameManager` (state machine `BOOT/LOBBY/CALIBRATING/COUNTDOWN/PLAYING/BLITZ_INTERMISSION/RESULTS`, roster `P1..P4`, calibration single-lock), `AudioDirector` (16 pooled SFX, dual-stem BGM, FIFO announcer queue), dan `NetHost` (`WsProtocol` v3 parser/validator + `UdpBeacon` + heartbeat/grace lifecycle).
+  - Core gameplay systems: `CombatClock` (Overdrive Bullet Time `0.4x`), `ObjectPool`, `HitResolver`, `CameraRig` (parallax + decoupled trauma shake), `PlayerSlot`.
+  - **4 Senjata Data-Driven (`weapons/defs/*.tres`)**: `pulse_pistol`, `scatter_shotgun`, `vector_smg` (full-auto `FIRE_START`/`FIRE_STOP`), dan `rail_sniper` (pierce 3 + tembus perisai).
+  - **Mode 1 — Operation: Stage 1 "Cyber Hangar" (1–4P Co-op)**: Wave Director, 6 entitas (`ScoutDrone`, `CoverStriker`, `AegisHeavy`, `EmpCore`, `DecoyBot`, Boss `ValkyrieMech`), Crossfire Bonus (`+50%`), dan Shared Overdrive.
+  - **Mode 2 — Party Blitz (1–4P Versus, 3×25s)**: `Color Clash`, `Quick Draw` (false start lock + reaction ms), `Missile Rain`, plus 3D `PodiumStage` dengan gelar unik (`APEX MARKSMAN`, `DEADEYE`, `TRIGGER HAPPY`, `SPEED DEMON`, `MISSILE BUSTER`, `PACIFIST`).
+  - UI & VFX responsif `1280×720` (`canvas_items`/`expand`): `Lobby3D` dengan Shoot-to-Select panel + QR fallback, `CalibrationOverlay` (Layer 100, 5-titik Z-order), `CrosshairLayer`, `HudOverlay`, `RoundSummaryOverlay`, dan pooled `CPUParticles3D` / laser tracer.
+- **Mobile Motion Controller (`controller-android/` — Kotlin + Gradle)**:
+  - `AimMathEngine.kt` (pure JVM, 0 `android.*` imports) + `Quaternion.kt`: pelacakan `TYPE_GAME_ROTATION_VECTOR` bebas gimbal lock, local basis grip-free, 5-point 2D affine least-squares dengan singular/residual guard, auto drift-damping, angular deadzone hysteresis, quick re-center, dan tilt-down flick reload.
+  - `DiscoveryClient.kt` (UDP `:8096` + `MulticastLock` + TTL 3.5s), `PulseWsClient.kt` (OkHttp WS + conflated 60 Hz `AIM` + FIFO actions + exponential backoff), `HapticEngine.kt` (11 pola `VibrationEffect`), `TacticalGunActivity.kt`.
+  - Unit tests JVM (`AimMathEngineTest.kt`, `ProtocolV3Test.kt`).
+- **Automated QA, Visual Audit & Build Pipeline (`tools/`)**:
+  - `tools/bot_harness.py`: E2E harness pure Python stdlib (headless Godot spawn, UDP `:18096` discovery, 4P simultaneous WS connect, calibration single-lock anti-race, 4s 60 Hz stress test, disconnect/reclaim test).
+  - `tools/visual_audit.py`: Xvfb 720p capture + pure stdlib PNG decoder & verifikasi luminance serta posisi piksel kuning kalibrasi di pojok (`0.05,0.05` & `0.95,0.95`).
+  - `tools/build_all.sh`: Pipeline validasi & build ARM64 penuh (`gdlint` → Godot headless tests → export & `apksigner` `PulseStrikeTV-v3.0-alpha.apk` → Gradle test & build & `apksigner` `PulseStrikeController-v3.0-alpha.apk`).
+  - `tools/generate_audio.py`: Generator aset audio `.ogg` prosedural untuk SFX, BGM stems, dan announcer.
+
+### Changed
+- `README.md`, `AGENTS.md`, dan `docs/` (`PROTOCOL-v3.md`, `GDD-v3.md`, `TECH-SPEC-v3.md`) disinkronkan penuh ke arsitektur PULSE STRIKE v3.0.
 
 ## [v2.0.0-alpha] — 2026-08-23
 ### Added

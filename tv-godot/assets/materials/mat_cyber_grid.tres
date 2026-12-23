@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/cyber_grid.gdshader" id="1_shader"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/base_color = Color(0.027451, 0.0431373, 0.0862745, 1)
+shader_parameter/grid_color = Color(0.133333, 0.827451, 0.933333, 1)
+shader_parameter/accent_color = Color(0.909804, 0.47451, 0.976471, 1)
+shader_parameter/cell_size = 2.0
+shader_parameter/line_thickness = 0.045
+shader_parameter/scroll_speed = 1.6
+shader_parameter/emission_boost = 1.55
+shader_parameter/fade_start = 14.0
+shader_parameter/fade_end = 44.0

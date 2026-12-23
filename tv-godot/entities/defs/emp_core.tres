@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemy_def.gd" id="1_edef"]
+
+[resource]
+script = ExtResource("1_edef")
+enemy_id = "emp_core"
+display_name = "EMP Core"
+base_hp = 35
+score_value = 150
+weakpoint_mult = 1.5
+move_speed = 1.6
+body_radius_m = 0.68
+weakpoint_radius_m = 0.35
+hit_radius_px = 26.0
+weakpoint_radius_px = 14.0
+has_front_shield = false
+lock_on_duration_s = 0.0
+lock_on_interrupt_dmg = 0
+team_shield_damage = 0
+interrupt_bonus_score = 0
+overdrive_reward = 12.0
+is_boss = false
+is_ally_decoy = false
+aoe_radius_m = 4.0
+aoe_damage = 120
+aoe_stun_s = 2.5

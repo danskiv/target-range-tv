@@ -1,0 +1,415 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://scenes/arena/cyber_hangar_stage1.gd" id="1_arena"]
+[ext_resource type="Script" path="res://core/camera_rig.gd" id="2_cam"]
+[ext_resource type="Material" path="res://assets/materials/mat_cyber_grid.tres" id="3_grid"]
+[ext_resource type="Material" path="res://assets/materials/mat_dark_hull.tres" id="4_hull"]
+[ext_resource type="Material" path="res://assets/materials/mat_metallic_trim.tres" id="5_trim"]
+[ext_resource type="Material" path="res://assets/materials/mat_emissive_cyan.tres" id="6_cyan"]
+[ext_resource type="Material" path="res://assets/materials/mat_emissive_magenta.tres" id="7_mag"]
+
+[sub_resource type="Environment" id="Environment_cyber"]
+background_mode = 1
+background_color = Color(0.027451, 0.0431373, 0.0862745, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.105882, 0.160784, 0.278431, 1)
+ambient_light_energy = 0.75
+tonemap_mode = 2
+glow_enabled = true
+glow_levels/1 = 0.0
+glow_levels/2 = 1.0
+glow_levels/3 = 1.0
+glow_levels/4 = 0.0
+glow_levels/5 = 0.0
+glow_levels/6 = 0.0
+glow_levels/7 = 0.0
+glow_intensity = 0.7
+glow_strength = 0.95
+glow_bloom = 0.15
+glow_blend_mode = 1
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.027451, 0.0431373, 0.0862745, 1)
+fog_density = 0.75
+fog_depth_begin = 18.0
+fog_depth_end = 42.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(56, 68)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rib_col"]
+size = Vector3(1.1, 10.5, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rib_top"]
+size = Vector3(26.0, 1.0, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rib_strip"]
+size = Vector3(0.14, 9.6, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_skybridge"]
+size = Vector3(24.0, 0.8, 3.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_skybridge_rail"]
+size = Vector3(24.0, 0.12, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_boss_pad"]
+size = Vector3(14.0, 0.45, 8.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pillar"]
+size = Vector3(1.35, 2.7, 1.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pillar_cap"]
+size = Vector3(1.5, 0.22, 1.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pillar_neon"]
+size = Vector3(1.38, 0.1, 1.14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pillar"]
+size = Vector3(1.35, 2.7, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_beam"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.133333, 0.827451, 0.933333, 0.08)
+
+[sub_resource type="QuadMesh" id="QuadMesh_beam"]
+size = Vector2(2.6, 12.0)
+
+[node name="CyberHangarStage1" type="Node3D"]
+script = ExtResource("1_arena")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_cyber")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.965926, -0.183013, 0.183013, 0, 0.707107, 0.707107, -0.258819, -0.683013, 0.683013, 0, 12, 4)
+light_color = Color(0.75, 0.92, 1, 1)
+light_energy = 1.15
+shadow_enabled = false
+
+[node name="FlashOmniLight" type="OmniLight3D" parent="."]
+light_color = Color(0.133333, 0.827451, 0.933333, 1)
+light_energy = 0.0
+shadow_enabled = false
+omni_range = 9.0
+
+[node name="CameraRig" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 2.5)
+script = ExtResource("2_cam")
+
+[node name="Architecture" type="Node3D" parent="."]
+
+[node name="GridFloor" type="MeshInstance3D" parent="Architecture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18)
+cast_shadow = 0
+material_override = ExtResource("3_grid")
+mesh = SubResource("PlaneMesh_floor")
+
+[node name="GantryRib1" type="Node3D" parent="Architecture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+
+[node name="LeftCol" type="MeshInstance3D" parent="Architecture/GantryRib1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 5.25, 0)
+cast_shadow = 0
+material_override = ExtResource("4_hull")
+mesh = SubResource("BoxMesh_rib_col")
+
+[node name="RightCol" type="MeshInstance3D" parent="Architecture/GantryRib1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 5.25, 0)
+cast_shadow = 0
+material_override = ExtResource("4_hull")
+mesh = SubResource("BoxMesh_rib_col")
+
+[node name="TopBeam" type="MeshInstance3D" parent="Architecture/GantryRib1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.2, 0)
+cast_shadow = 0
+material_override = ExtResource("5_trim")
+mesh = SubResource("BoxMesh_rib_top")
+
+[node name="LeftNeon" type="MeshInstance3D" parent="Architecture/GantryRib1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.9, 5.0, 0.55)
+cast_shadow = 0
+material_override = ExtResource("6_cyan")
+mesh = SubResource("BoxMesh_rib_strip")
+
+[node name="RightNeon" type="MeshInstance3D" parent="Architecture/GantryRib1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.9, 5.0, 0.55)
+cast_shadow = 0
+material_override = ExtResource("6_cyan")
+mesh = SubResource("BoxMesh_rib_strip")
+
+[node name="GantryRib2" type="Node3D" parent="Architecture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -13)
+
+[node name="LeftCol" type="MeshInstance3D" parent="Architecture/GantryRib2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 5.25, 0)
+cast_shadow = 0
+material_override = ExtResource("4_hull")
+mesh = SubResource("BoxMesh_rib_col")
+
+[node name="RightCol" type="MeshInstance3D" parent="Architecture/GantryRib2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 5.25, 0)
+cast_shadow = 0
+material_override = ExtResource("4_hull")
+mesh = SubResource("BoxMesh_rib_col")
+
+[node name="TopBeam" type="MeshInstance3D" parent="Architecture/GantryRib2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.2, 0)
+cast_shadow = 0
+material_override = ExtResource("5_trim")
+mesh = SubResource("BoxMesh_rib_top")
+
+[node name="LeftNeon" type="MeshInstance3D" parent="Architecture/GantryRib2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.9, 5.0, 0.55)
+cast_shadow = 0
+material_override = ExtResource("7_mag")
+mesh = SubResource("BoxMesh_rib_strip")
+
+[node name="RightNeon" type="MeshInstance3D" parent="Architecture/GantryRib2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.9, 5.0, 0.55)
+cast_shadow = 0
+material_override = ExtResource("7_mag")
+mesh = SubResource("BoxMesh_rib_strip")
+
+[node name="GantryRib3" type="Node3D" parent="Architecture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -21)
+
+[node name="LeftCol" type="MeshInstance3D" parent="Architecture/GantryRib3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 5.25, 0)
+cast_shadow = 0
+material_override = ExtResource("4_hull")
+mesh = SubResource("BoxMesh_rib_col")
+
+[node name="RightCol" type="MeshInstance3D" parent="Architecture/GantryRib3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 5.25, 0)
+cast_shadow = 0
+material_override = ExtResource("4_hull")
+mesh = SubResource("BoxMesh_rib_col")
+
+[node name="TopBeam" type="MeshInstance3D" parent="Architecture/GantryRib3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.2, 0)
+cast_shadow = 0
+material_override = ExtResource("5_trim")
+mesh = SubResource("BoxMesh_rib_top")
+
+[node name="LeftNeon" type="MeshInstance3D" parent="Architecture/GantryRib3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.9, 5.0, 0.55)
+cast_shadow = 0
+material_override = ExtResource("6_cyan")
+mesh = SubResource("BoxMesh_rib_strip")
+
+[node name="RightNeon" type="MeshInstance3D" parent="Architecture/GantryRib3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.9, 5.0, 0.55)
+cast_shadow = 0
+material_override = ExtResource("6_cyan")
+mesh = SubResource("BoxMesh_rib_strip")
+
+[node name="BackSkybridge" type="MeshInstance3D" parent="Architecture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, -20.5)
+cast_shadow = 0
+material_override = ExtResource("4_hull")
+mesh = SubResource("BoxMesh_skybridge")
+
+[node name="SkybridgeNeon" type="MeshInstance3D" parent="Architecture/BackSkybridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 1.55)
+cast_shadow = 0
+material_override = ExtResource("6_cyan")
+mesh = SubResource("BoxMesh_skybridge_rail")
+
+[node name="BossPadPlatform" type="MeshInstance3D" parent="Architecture"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -24.5)
+cast_shadow = 0
+material_override = ExtResource("5_trim")
+mesh = SubResource("BoxMesh_boss_pad")
+
+[node name="LightBeam1" type="MeshInstance3D" parent="Architecture"]
+transform = Transform3D(0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 0, 0, 1, -8.5, 5.2, -9)
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_beam")
+mesh = SubResource("QuadMesh_beam")
+
+[node name="LightBeam2" type="MeshInstance3D" parent="Architecture"]
+transform = Transform3D(0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 0, 0, 1, 8.5, 5.2, -9)
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_beam")
+mesh = SubResource("QuadMesh_beam")
+
+[node name="LightBeam3" type="MeshInstance3D" parent="Architecture"]
+transform = Transform3D(0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 0, 0, 1, -8.5, 5.2, -18)
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_beam")
+mesh = SubResource("QuadMesh_beam")
+
+[node name="LightBeam4" type="MeshInstance3D" parent="Architecture"]
+transform = Transform3D(0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 0, 0, 1, 8.5, 5.2, -18)
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_beam")
+mesh = SubResource("QuadMesh_beam")
+
+[node name="CoverPillars" type="Node3D" parent="."]
+
+[node name="CoverPillar1" type="StaticBody3D" parent="CoverPillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 1.35, -8.5)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="CoverPillars/CoverPillar1"]
+cast_shadow = 0
+material_override = ExtResource("4_hull")
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="TopCap" type="MeshInstance3D" parent="CoverPillars/CoverPillar1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+cast_shadow = 0
+material_override = ExtResource("5_trim")
+mesh = SubResource("BoxMesh_pillar_cap")
+
+[node name="NeonTrim" type="MeshInstance3D" parent="CoverPillars/CoverPillar1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+cast_shadow = 0
+material_override = ExtResource("6_cyan")
+mesh = SubResource("BoxMesh_pillar_neon")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CoverPillars/CoverPillar1"]
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="CoverPillar2" type="StaticBody3D" parent="CoverPillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1.35, -12.0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="CoverPillars/CoverPillar2"]
+cast_shadow = 0
+material_override = ExtResource("4_hull")
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="TopCap" type="MeshInstance3D" parent="CoverPillars/CoverPillar2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+cast_shadow = 0
+material_override = ExtResource("5_trim")
+mesh = SubResource("BoxMesh_pillar_cap")
+
+[node name="NeonTrim" type="MeshInstance3D" parent="CoverPillars/CoverPillar2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+cast_shadow = 0
+material_override = ExtResource("7_mag")
+mesh = SubResource("BoxMesh_pillar_neon")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CoverPillars/CoverPillar2"]
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="CoverPillar3" type="StaticBody3D" parent="CoverPillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 1.35, -12.0)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="CoverPillars/CoverPillar3"]
+cast_shadow = 0
+material_override = ExtResource("4_hull")
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="TopCap" type="MeshInstance3D" parent="CoverPillars/CoverPillar3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+cast_shadow = 0
+material_override = ExtResource("5_trim")
+mesh = SubResource("BoxMesh_pillar_cap")
+
+[node name="NeonTrim" type="MeshInstance3D" parent="CoverPillars/CoverPillar3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+cast_shadow = 0
+material_override = ExtResource("7_mag")
+mesh = SubResource("BoxMesh_pillar_neon")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CoverPillars/CoverPillar3"]
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="CoverPillar4" type="StaticBody3D" parent="CoverPillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 1.35, -8.5)
+collision_layer = 2
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="CoverPillars/CoverPillar4"]
+cast_shadow = 0
+material_override = ExtResource("4_hull")
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="TopCap" type="MeshInstance3D" parent="CoverPillars/CoverPillar4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+cast_shadow = 0
+material_override = ExtResource("5_trim")
+mesh = SubResource("BoxMesh_pillar_cap")
+
+[node name="NeonTrim" type="MeshInstance3D" parent="CoverPillars/CoverPillar4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+cast_shadow = 0
+material_override = ExtResource("6_cyan")
+mesh = SubResource("BoxMesh_pillar_neon")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CoverPillars/CoverPillar4"]
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="SpawnMarkers" type="Node3D" parent="."]
+
+[node name="DroneSpawns" type="Node3D" parent="SpawnMarkers"]
+
+[node name="DroneLeftHigh" type="Marker3D" parent="SpawnMarkers/DroneSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 4.2, -10.5)
+
+[node name="DroneRightHigh" type="Marker3D" parent="SpawnMarkers/DroneSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 4.2, -10.5)
+
+[node name="DroneMidLeft" type="Marker3D" parent="SpawnMarkers/DroneSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, 3.1, -6.0)
+
+[node name="DroneMidRight" type="Marker3D" parent="SpawnMarkers/DroneSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, 3.1, -6.0)
+
+[node name="DroneCenter" type="Marker3D" parent="SpawnMarkers/DroneSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, -14.0)
+
+[node name="CoverSpawns" type="Node3D" parent="SpawnMarkers"]
+
+[node name="CoverSpot1" type="Marker3D" parent="SpawnMarkers/CoverSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0.0, -9.8)
+
+[node name="CoverSpot2" type="Marker3D" parent="SpawnMarkers/CoverSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0.0, -13.3)
+
+[node name="CoverSpot3" type="Marker3D" parent="SpawnMarkers/CoverSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0.0, -13.3)
+
+[node name="CoverSpot4" type="Marker3D" parent="SpawnMarkers/CoverSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0.0, -9.8)
+
+[node name="CenterLaneSpawns" type="Node3D" parent="SpawnMarkers"]
+
+[node name="LaneLeft" type="Marker3D" parent="SpawnMarkers/CenterLaneSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.0, -17.5)
+
+[node name="LaneCenter" type="Marker3D" parent="SpawnMarkers/CenterLaneSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.0, -18.5)
+
+[node name="LaneRight" type="Marker3D" parent="SpawnMarkers/CenterLaneSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.0, -17.5)
+
+[node name="ForeLaneSpawns" type="Node3D" parent="SpawnMarkers"]
+
+[node name="ForeLeft" type="Marker3D" parent="SpawnMarkers/ForeLaneSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.8, -3.5)
+
+[node name="ForeRight" type="Marker3D" parent="SpawnMarkers/ForeLaneSpawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1.8, -3.5)
+
+[node name="BossPad" type="Node3D" parent="SpawnMarkers"]
+
+[node name="BossAnchor" type="Marker3D" parent="SpawnMarkers/BossPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -24.5)
+
+[node name="BossLeftEscort" type="Marker3D" parent="SpawnMarkers/BossPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 4.9, -20.5)
+
+[node name="BossRightEscort" type="Marker3D" parent="SpawnMarkers/BossPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 4.9, -20.5)

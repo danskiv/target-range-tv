@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/cover_striker.gd" id="1_striker"]
+[ext_resource type="Resource" path="res://entities/defs/cover_striker.tres" id="2_def"]
+
+[node name="CoverStriker" type="Node3D"]
+script = ExtResource("1_striker")
+enemy_def = ExtResource("2_def")

@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/scout_drone.gd" id="1_drone"]
+[ext_resource type="Resource" path="res://entities/defs/scout_drone.tres" id="2_def"]
+
+[node name="ScoutDrone" type="Node3D"]
+script = ExtResource("1_drone")
+enemy_def = ExtResource("2_def")

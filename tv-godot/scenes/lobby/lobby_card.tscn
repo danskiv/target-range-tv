@@ -1,0 +1,78 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/lobby/lobby_card.gd" id="1_card"]
+[ext_resource type="Material" path="res://assets/materials/mat_dark_hull.tres" id="2_hull"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_card"]
+size = Vector3(2.15, 1.45, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_backing"]
+size = Vector3(2.08, 1.38, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hframe"]
+size = Vector3(2.16, 0.06, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vframe"]
+size = Vector3(0.06, 1.44, 0.12)
+
+[node name="LobbyCard" type="Area3D"]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1_card")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_card")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="Backing" type="MeshInstance3D" parent="Visuals"]
+cast_shadow = 0
+material_override = ExtResource("2_hull")
+mesh = SubResource("BoxMesh_backing")
+
+[node name="FrameTop" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_hframe")
+
+[node name="FrameBottom" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_hframe")
+
+[node name="FrameLeft" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_vframe")
+
+[node name="FrameRight" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_vframe")
+
+[node name="TitleLabel" type="Label3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0.06)
+pixel_size = 0.0045
+text = "PANEL TITLE"
+font_size = 44
+outline_size = 8
+autowrap_mode = 2
+width = 410.0
+
+[node name="SubtitleLabel" type="Label3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0.06)
+pixel_size = 0.004
+modulate = Color(0.75, 0.84, 0.94, 1)
+text = "Description"
+font_size = 28
+outline_size = 6
+autowrap_mode = 2
+width = 420.0
+
+[node name="StatusLabel" type="Label3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.44, 0.06)
+pixel_size = 0.0042
+modulate = Color(0.133333, 0.827451, 0.933333, 1)
+text = "READY"
+font_size = 34
+outline_size = 8

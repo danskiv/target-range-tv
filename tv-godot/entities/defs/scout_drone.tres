@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemy_def.gd" id="1_edef"]
+
+[resource]
+script = ExtResource("1_edef")
+enemy_id = "scout_drone"
+display_name = "Scout Drone"
+base_hp = 40
+score_value = 100
+weakpoint_mult = 1.5
+move_speed = 4.2
+body_radius_m = 0.72
+weakpoint_radius_m = 0.32
+hit_radius_px = 28.0
+weakpoint_radius_px = 14.0
+has_front_shield = false
+lock_on_duration_s = 0.0
+lock_on_interrupt_dmg = 0
+team_shield_damage = 8
+interrupt_bonus_score = 0
+overdrive_reward = 8.0
+is_boss = false
+is_ally_decoy = false
+aoe_radius_m = 0.0
+aoe_damage = 0
+aoe_stun_s = 0.0

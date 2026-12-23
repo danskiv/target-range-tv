@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://weapons/weapon_def.gd" id="1_wdef"]
+
+[resource]
+script = ExtResource("1_wdef")
+weapon_id = "smg"
+display_name = "Vector SMG"
+damage = 22
+pellets = 1
+weakpoint_mult = 1.3
+mag_size = 24
+fire_rate_hz = 11.0
+cooldown_ms = 90
+full_auto = true
+hit_radius_px = 20.0
+spread_deg = 3.2
+pierce_count = 1
+pierces_shield = false
+staggers_shield = false
+reload_time_s = 1.4
+haptic_pattern = "fire_smg"
+sfx_id = "sfx_smg"

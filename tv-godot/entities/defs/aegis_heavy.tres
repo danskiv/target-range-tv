@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemy_def.gd" id="1_edef"]
+
+[resource]
+script = ExtResource("1_edef")
+enemy_id = "aegis_heavy"
+display_name = "Aegis Heavy"
+base_hp = 180
+score_value = 300
+weakpoint_mult = 2.0
+move_speed = 1.35
+body_radius_m = 1.0
+weakpoint_radius_m = 0.42
+hit_radius_px = 38.0
+weakpoint_radius_px = 16.0
+has_front_shield = true
+lock_on_duration_s = 0.0
+lock_on_interrupt_dmg = 0
+team_shield_damage = 20
+interrupt_bonus_score = 0
+overdrive_reward = 15.0
+is_boss = false
+is_ally_decoy = false
+aoe_radius_m = 0.0
+aoe_damage = 0
+aoe_stun_s = 0.0

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemy_def.gd" id="1_edef"]
+
+[resource]
+script = ExtResource("1_edef")
+enemy_id = "decoy_bot"
+display_name = "Ally Decoy"
+base_hp = 1
+score_value = -150
+weakpoint_mult = 1.0
+move_speed = 2.8
+body_radius_m = 0.78
+weakpoint_radius_m = 0.0
+hit_radius_px = 30.0
+weakpoint_radius_px = 0.0
+has_front_shield = false
+lock_on_duration_s = 0.0
+lock_on_interrupt_dmg = 0
+team_shield_damage = 0
+interrupt_bonus_score = 0
+overdrive_reward = 0.0
+is_boss = false
+is_ally_decoy = true
+aoe_radius_m = 0.0
+aoe_damage = 0
+aoe_stun_s = 0.0

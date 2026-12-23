@@ -1,16 +1,25 @@
-# Environment & Python
-venv/
+# Python
 __pycache__/
 *.pyc
-.DS_Store
+.pytest_cache/
+venv/
 
-# Logs
+# Godot 4
+tv-godot/.godot/
+*.import
+
+# Android / Gradle
+controller-android/.gradle/
+controller-android/build/
+controller-android/app/build/
+controller-android/local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+*.keystore
+
+# Dist & temp
+dist/
 *.log
-
-# Android Build Artifacts
-**/obj/
-**/bin/*.dex
-**/bin/*.apk
-**/bin/*.idsig
-**/bin/unsigned.apk
-**/bin/aligned.apk
+.DS_Store

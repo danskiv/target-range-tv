@@ -1,0 +1,72 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/arena/cyber_hangar_stage1.tscn" id="2_arena"]
+[ext_resource type="PackedScene" path="res://scenes/lobby/lobby_3d.tscn" id="3_lobby"]
+[ext_resource type="PackedScene" path="res://scenes/arena/podium_stage.tscn" id="4_podium"]
+[ext_resource type="PackedScene" path="res://ui/hud_overlay.tscn" id="5_hud"]
+[ext_resource type="PackedScene" path="res://ui/crosshair_layer.tscn" id="6_crosshair"]
+[ext_resource type="PackedScene" path="res://ui/round_summary_overlay.tscn" id="7_summary"]
+[ext_resource type="PackedScene" path="res://ui/calibration_overlay.tscn" id="8_calib"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="CyberHangarStage1" parent="." instance=ExtResource("2_arena")]
+
+[node name="Lobby3D" parent="." instance=ExtResource("3_lobby")]
+
+[node name="ModeSlot" type="Node3D" parent="."]
+
+[node name="PodiumStage" parent="." instance=ExtResource("4_podium")]
+visible = false
+
+[node name="VfxLayer" type="Node3D" parent="."]
+
+[node name="Tracers" type="Node3D" parent="VfxLayer"]
+
+[node name="Bursts" type="Node3D" parent="VfxLayer"]
+
+[node name="Shockwaves" type="Node3D" parent="VfxLayer"]
+
+[node name="HudOverlay" parent="." instance=ExtResource("5_hud")]
+
+[node name="CrosshairLayer" parent="." instance=ExtResource("6_crosshair")]
+
+[node name="CountdownLayer" type="CanvasLayer" parent="."]
+layer = 55
+visible = false
+
+[node name="Root" type="Control" parent="CountdownLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CountdownLabel" type="Label" parent="CountdownLayer/Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -90.0
+offset_right = 260.0
+offset_bottom = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_colors/font_outline_color = Color(0.027451, 0.0431373, 0.0862745, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 96
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RoundSummaryOverlay" parent="." instance=ExtResource("7_summary")]
+
+[node name="CalibrationOverlay" parent="." instance=ExtResource("8_calib")]

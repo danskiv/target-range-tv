@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/valkyrie_mech.gd" id="1_boss"]
+[ext_resource type="Resource" path="res://entities/defs/valkyrie_mech.tres" id="2_def"]
+
+[node name="ValkyrieMech" type="Node3D"]
+script = ExtResource("1_boss")
+enemy_def = ExtResource("2_def")

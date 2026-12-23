@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemy_def.gd" id="1_edef"]
+
+[resource]
+script = ExtResource("1_edef")
+enemy_id = "cover_striker"
+display_name = "Cover Striker"
+base_hp = 80
+score_value = 180
+weakpoint_mult = 1.6
+move_speed = 2.4
+body_radius_m = 0.8
+weakpoint_radius_m = 0.32
+hit_radius_px = 30.0
+weakpoint_radius_px = 14.0
+has_front_shield = false
+lock_on_duration_s = 2.6
+lock_on_interrupt_dmg = 30
+team_shield_damage = 15
+interrupt_bonus_score = 50
+overdrive_reward = 10.0
+is_boss = false
+is_ally_decoy = false
+aoe_radius_m = 0.0
+aoe_damage = 0
+aoe_stun_s = 0.0

@@ -1,0 +1,259 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/lobby/lobby_3d.gd" id="1_lobby"]
+[ext_resource type="PackedScene" path="res://scenes/arena/cyber_hangar_stage1.tscn" id="2_arena"]
+[ext_resource type="PackedScene" path="res://scenes/lobby/lobby_card.tscn" id="3_card"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.027451, 0.0431373, 0.0862745, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.133333, 0.827451, 0.933333, 0.8)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
+bg_color = Color(0.0705882, 0.105882, 0.188235, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.290196, 0.360784, 0.490196, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qrbox"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+
+[node name="Lobby3D" type="Node3D"]
+script = ExtResource("1_lobby")
+
+[node name="CyberHangarStage1" parent="." instance=ExtResource("2_arena")]
+
+[node name="PanelsArc" type="Node3D" parent="."]
+
+[node name="CardOperation" parent="PanelsArc" instance=ExtResource("3_card")]
+transform = Transform3D(0.913545, 0, 0.406737, 0, 1, 0, -0.406737, 0, 0.913545, -4.65, 2.85, -4.7)
+
+[node name="CardPartyBlitz" parent="PanelsArc" instance=ExtResource("3_card")]
+transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, -2.35, 2.9, -5.6)
+
+[node name="CardArmory" parent="PanelsArc" instance=ExtResource("3_card")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.92, -5.9)
+
+[node name="CardCalibrate" parent="PanelsArc" instance=ExtResource("3_card")]
+transform = Transform3D(0.978148, 0, -0.207912, 0, 1, 0, 0.207912, 0, 0.978148, 2.35, 2.9, -5.6)
+
+[node name="CardDifficulty" parent="PanelsArc" instance=ExtResource("3_card")]
+transform = Transform3D(0.913545, 0, -0.406737, 0, 1, 0, 0.406737, 0, 0.913545, 4.65, 2.85, -4.7)
+
+[node name="LobbyCanvas" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="Root" type="Control" parent="LobbyCanvas"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopTitle" type="VBoxContainer" parent="LobbyCanvas/Root"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 18.0
+offset_right = 280.0
+offset_bottom = 86.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Brand" type="Label" parent="LobbyCanvas/Root/TopTitle"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.133333, 0.827451, 0.933333, 1)
+theme_override_font_sizes/font_size = 34
+text = "PULSE STRIKE  //  CYBER HANGAR"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="LobbyCanvas/Root/TopTitle"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.84, 0.94, 0.9)
+theme_override_font_sizes/font_size = 15
+text = "v3.0  ·  SHOOT ANY PANEL TO SELECT OR USE TV REMOTE"
+horizontal_alignment = 1
+
+[node name="BottomBar" type="HBoxContainer" parent="LobbyCanvas/Root"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -172.0
+offset_right = -28.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 16
+mouse_filter = 2
+
+[node name="ConnPanel" type="PanelContainer" parent="LobbyCanvas/Root/BottomBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="HBox" type="HBoxContainer" parent="LobbyCanvas/Root/BottomBar/ConnPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="QrBox" type="PanelContainer" parent="LobbyCanvas/Root/BottomBar/ConnPanel/HBox"]
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_qrbox")
+
+[node name="QrTexture" type="TextureRect" parent="LobbyCanvas/Root/BottomBar/ConnPanel/HBox/QrBox"]
+texture_filter = 1
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="InfoCol" type="VBoxContainer" parent="LobbyCanvas/Root/BottomBar/ConnPanel/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 4
+
+[node name="ConnHeader" type="Label" parent="LobbyCanvas/Root/BottomBar/ConnPanel/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.47451, 0.976471, 1)
+theme_override_font_sizes/font_size = 13
+text = "PHONE CONTROLLER LINK (UDP :8096)"
+
+[node name="RoomCodeValue" type="Label" parent="LobbyCanvas/Root/BottomBar/ConnPanel/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 28
+text = "ROOM: PS42"
+
+[node name="IpValue" type="Label" parent="LobbyCanvas/Root/BottomBar/ConnPanel/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "HOST: 127.0.0.1:8095"
+
+[node name="UriValue" type="Label" parent="LobbyCanvas/Root/BottomBar/ConnPanel/HBox/InfoCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.78, 0.9, 0.9)
+theme_override_font_sizes/font_size = 12
+text = "pulsestrike://127.0.0.1:8095?room=PS42"
+text_overrun_behavior = 3
+
+[node name="PilotsPanel" type="PanelContainer" parent="LobbyCanvas/Root/BottomBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="LobbyCanvas/Root/BottomBar/PilotsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PilotsHeader" type="Label" parent="LobbyCanvas/Root/BottomBar/PilotsPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.133333, 0.827451, 0.933333, 1)
+theme_override_font_sizes/font_size = 14
+text = "CONNECTED PILOTS"
+
+[node name="Badges" type="GridContainer" parent="LobbyCanvas/Root/BottomBar/PilotsPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+columns = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="P1Badge" type="PanelContainer" parent="LobbyCanvas/Root/BottomBar/PilotsPanel/VBox/Badges"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Label" type="Label" parent="LobbyCanvas/Root/BottomBar/PilotsPanel/VBox/Badges/P1Badge"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "P1 · WAITING"
+vertical_alignment = 1
+
+[node name="P2Badge" type="PanelContainer" parent="LobbyCanvas/Root/BottomBar/PilotsPanel/VBox/Badges"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Label" type="Label" parent="LobbyCanvas/Root/BottomBar/PilotsPanel/VBox/Badges/P2Badge"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "P2 · WAITING"
+vertical_alignment = 1
+
+[node name="P3Badge" type="PanelContainer" parent="LobbyCanvas/Root/BottomBar/PilotsPanel/VBox/Badges"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Label" type="Label" parent="LobbyCanvas/Root/BottomBar/PilotsPanel/VBox/Badges/P3Badge"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "P3 · WAITING"
+vertical_alignment = 1
+
+[node name="P4Badge" type="PanelContainer" parent="LobbyCanvas/Root/BottomBar/PilotsPanel/VBox/Badges"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Label" type="Label" parent="LobbyCanvas/Root/BottomBar/PilotsPanel/VBox/Badges/P4Badge"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "P4 · WAITING"
+vertical_alignment = 1
+
+[node name="HintPanel" type="PanelContainer" parent="LobbyCanvas/Root/BottomBar"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="HintText" type="Label" parent="LobbyCanvas/Root/BottomBar/HintPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.984314, 0.74902, 0.141176, 1)
+theme_override_font_sizes/font_size = 15
+text = "AIM PHONE & SHOOT PANEL
+TV D-PAD: LEFT/RIGHT + OK"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2

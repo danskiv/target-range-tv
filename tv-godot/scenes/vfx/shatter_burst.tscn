@@ -1,0 +1,27 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/vfx/shatter_burst.gd" id="1_script"]
+
+[sub_resource type="PrismMesh" id="PrismMesh_shard"]
+size = Vector3(0.8, 0.8, 0.8)
+
+[node name="ShatterBurst" type="Node3D"]
+visible = false
+script = ExtResource("1_script")
+
+[node name="Particles" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 0.55
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("PrismMesh_shard")
+direction = Vector3(0, 0.6, 0)
+spread = 180.0
+initial_velocity_min = 3.5
+initial_velocity_max = 8.5
+angular_velocity_min = -320.0
+angular_velocity_max = 320.0
+scale_amount_min = 0.1
+scale_amount_max = 0.24
